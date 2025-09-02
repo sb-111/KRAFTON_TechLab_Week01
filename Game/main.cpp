@@ -4,67 +4,8 @@
 #include "Renderer.h"
 #include "Sphere.h"
 #include "Primitive.h"
+#include "UPlayer.h"
 
-class UBall : public UPrimitive
-{
-public:
-    FVector Location;   // 위치
-    FVector Velocity;   // 속도  
-    float Radius;       // 크기
-    float Mass;         // 질량
-
-    static int TotalNumBalls;
-
-    UBall()
-    {
-        // 기본값 설정
-        Location = FVector(0.0f, 0.0f, 0.0f);
-        Velocity = FVector(0.0f, 0.0f, 0.0f);
-        Radius = 0.05f;
-        Mass = Radius * 3.14159f;
-
-        // 총 개수 증가
-        TotalNumBalls++;
-    }
-
-    ~UBall()
-    {
-        // 총 개수 감소
-        TotalNumBalls--;
-    }
-
-    // 업데이트
-    virtual void Update(float deltaTime) override
-    {
-    }
-
-    // 충돌 감지
-    virtual bool CheckCollision(UPrimitive* other) override
-    {
-        UBall* otherBall = dynamic_cast<UBall*>(other);
-        if (!otherBall) return false;
-
-        // 두 공 중심 사이의 거리 계산
-        float dx = Location.x - otherBall->Location.x;
-        float dy = Location.y - otherBall->Location.y;
-        float dz = Location.z - otherBall->Location.z;
-        float distance = static_cast<float>(sqrt(dx * dx + dy * dy + dz * dz));
-
-        // 반지름의 합과 비교
-        float radiusSum = Radius + otherBall->Radius;
-
-        return distance < radiusSum;
-    }
-
-    void SetRadius(float newRadius)
-    {
-        Radius = newRadius;
-        Mass = Radius * 3.14159f; // 질량 = 반지름에 비례
-    }
-};
-
-// static 변수 정의 및 초기화
-int UBall::TotalNumBalls = 0;
 
 // 동적 공 관리를 위한 전역 변수들
 UPrimitive** PrimitiveList = nullptr;  // 동적 배열
@@ -72,49 +13,47 @@ int CurrentBallCount = 0;              // 현재 공 개수
 int MaxBallCapacity = 0;               // 현재 배열 크기
 int TargetBallCount = 1;
 
-void CreateBall()
-{
-    // 배열 크기 확장이 필요한 경우
-    if (CurrentBallCount >= MaxBallCapacity)
-    {
-        int newCapacity = MaxBallCapacity == 0 ? 10 : MaxBallCapacity * 2;
-
-        UPrimitive** newList = new UPrimitive * [newCapacity];
-
-        // 기존 데이터 복사
-        for (int i = 0; i < CurrentBallCount; i++)
-        {
-            newList[i] = PrimitiveList[i];
-        }
-
-        // 기존 배열 삭제
-        delete[] PrimitiveList;
-        PrimitiveList = newList;
-        MaxBallCapacity = newCapacity;
-    }
-
-    // 새 공 생성
-    UBall* newBall = new UBall();
-
-    // 임의의 크기 설정 (0.01f ~ 0.08f)
-    float randomRadius = 0.02f + ((float)(rand() % 6)) * 0.01f;
-    newBall->SetRadius(randomRadius);
-
-    // 임의의 위치 설정 (-0.8f ~ 0.8f)
-    newBall->Location.x = ((float)(rand() % 160 - 80)) * 0.01f;
-    newBall->Location.y = ((float)(rand() % 160 - 80)) * 0.01f;
-    newBall->Location.z = 0.0f;
-
-    // 임의의 속도 설정
-    const float maxSpeed = 0.001f;
-    newBall->Velocity.x = ((float)(rand() % 100 - 50)) * maxSpeed * 0.01f;
-    newBall->Velocity.y = ((float)(rand() % 100 - 50)) * maxSpeed * 0.01f;
-    newBall->Velocity.z = 0.0f;
-
-    // 배열에 추가
-    PrimitiveList[CurrentBallCount] = newBall;
-    CurrentBallCount++;
-}
+//void CreateBall()
+//{
+//    // 배열 크기 확장이 필요한 경우
+//    if (CurrentBallCount >= MaxBallCapacity)
+//    {
+//        int newCapacity = MaxBallCapacity == 0 ? 10 : MaxBallCapacity * 2;
+//
+//        UPrimitive** newList = new UPrimitive * [newCapacity];
+//
+//        // 기존 데이터 복사
+//        for (int i = 0; i < CurrentBallCount; i++)
+//        {
+//            newList[i] = PrimitiveList[i];
+//        }
+//
+//        // 기존 배열 삭제
+//        delete[] PrimitiveList;
+//        PrimitiveList = newList;
+//        MaxBallCapacity = newCapacity;
+//    }
+//
+//
+//    // 임의의 크기 설정 (0.01f ~ 0.08f)
+//    float randomRadius = 0.02f + ((float)(rand() % 6)) * 0.01f;
+//    newBall->SetRadius(randomRadius);
+//
+//    // 임의의 위치 설정 (-0.8f ~ 0.8f)
+//    newBall->Location.x = ((float)(rand() % 160 - 80)) * 0.01f;
+//    newBall->Location.y = ((float)(rand() % 160 - 80)) * 0.01f;
+//    newBall->Location.z = 0.0f;
+//
+//    // 임의의 속도 설정
+//    const float maxSpeed = 0.001f;
+//    newBall->Velocity.x = ((float)(rand() % 100 - 50)) * maxSpeed * 0.01f;
+//    newBall->Velocity.y = ((float)(rand() % 100 - 50)) * maxSpeed * 0.01f;
+//    newBall->Velocity.z = 0.0f;
+//
+//    // 배열에 추가
+//    PrimitiveList[CurrentBallCount] = newBall;
+//    CurrentBallCount++;
+//}
 
 // 임의의 공 삭제 함수
 void DeleteRandomBall()
@@ -141,7 +80,7 @@ void SetBallCount(int targetCount)
 {
     while (CurrentBallCount < targetCount)
     {
-        CreateBall();
+        //CreateBall();
     }
     while (CurrentBallCount > targetCount)
     {
@@ -165,173 +104,75 @@ void CleanupBalls()
     MaxBallCapacity = 0;
 }
 
-void HandleBallCollision(UBall* ball1, UBall* ball2)
-{
-    // 충돌 벡터 계산
-    float dx = ball2->Location.x - ball1->Location.x;
-    float dy = ball2->Location.y - ball1->Location.y;
-    float dz = ball2->Location.z - ball1->Location.z;
-    float distance = static_cast<float>(sqrt(dx * dx + dy * dy + dz * dz));
+//void HandleBallCollision(UBall* ball1, UBall* ball2)
+//{
+//    // 충돌 벡터 계산
+//    float dx = ball2->Location.x - ball1->Location.x;
+//    float dy = ball2->Location.y - ball1->Location.y;
+//    float dz = ball2->Location.z - ball1->Location.z;
+//    float distance = static_cast<float>(sqrt(dx * dx + dy * dy + dz * dz));
+//
+//    if (distance == 0) return; // 같은 위치 방지
+//
+//    // 정규화된 충돌 법선
+//    float nx = dx / distance;
+//    float ny = dy / distance;
+//    float nz = dz / distance;
+//
+//    // 겹침 해결 (질량 비율 기반)
+//    float overlap = (ball1->Radius + ball2->Radius) - distance;
+//    if (overlap > 0)
+//    {
+//        float totalMass = ball1->Mass + ball2->Mass;
+//        float separation1 = overlap * (ball2->Mass / totalMass);
+//        float separation2 = overlap * (ball1->Mass / totalMass);
+//
+//        ball1->Location.x -= separation1 * nx;
+//        ball1->Location.y -= separation1 * ny;
+//        ball1->Location.z -= separation1 * nz;
+//
+//        ball2->Location.x += separation2 * nx;
+//        ball2->Location.y += separation2 * ny;
+//        ball2->Location.z += separation2 * nz;
+//    }
+//
+//    // 속도를 법선/접선 성분으로 분해
+//    // Ball1의 법선/접선 속도 성분
+//    float v1n = ball1->Velocity.x * nx + ball1->Velocity.y * ny + ball1->Velocity.z * nz; // 법선 성분
+//    float v1tx = ball1->Velocity.x - v1n * nx; // 접선 성분 X
+//    float v1ty = ball1->Velocity.y - v1n * ny; // 접선 성분 Y
+//    float v1tz = ball1->Velocity.z - v1n * nz; // 접선 성분 Z
+//
+//    // Ball2의 법선/접선 속도 성분
+//    float v2n = ball2->Velocity.x * nx + ball2->Velocity.y * ny + ball2->Velocity.z * nz; // 법선 성분
+//    float v2tx = ball2->Velocity.x - v2n * nx; // 접선 성분 X
+//    float v2ty = ball2->Velocity.y - v2n * ny; // 접선 성분 Y
+//    float v2tz = ball2->Velocity.z - v2n * nz; // 접선 성분 Z
+//
+//    // 이미 분리되고 있다면 충돌 처리 안 함
+//    if (v2n - v1n >= 0) return;
+//
+//    // 탄성 충돌 공식 (법선 방향만)
+//    float m1 = ball1->Mass;
+//    float m2 = ball2->Mass;
+//
+//    // 1차원 탄성 충돌 공식 적용
+//    float v1n_new = ((m1 - m2) * v1n + 2 * m2 * v2n) / (m1 + m2);
+//    float v2n_new = ((m2 - m1) * v2n + 2 * m1 * v1n) / (m1 + m2);
+//
+//    // 최종 속도 계산 (법선 + 접선)
+//    // Ball1 최종 속도
+//    ball1->Velocity.x = v1n_new * nx + v1tx;
+//    ball1->Velocity.y = v1n_new * ny + v1ty;
+//    ball1->Velocity.z = v1n_new * nz + v1tz;
+//
+//    // Ball2 최종 속도
+//    ball2->Velocity.x = v2n_new * nx + v2tx;
+//    ball2->Velocity.y = v2n_new * ny + v2ty;
+//    ball2->Velocity.z = v2n_new * nz + v2tz;
+//}
 
-    if (distance == 0) return; // 같은 위치 방지
 
-    // 정규화된 충돌 법선
-    float nx = dx / distance;
-    float ny = dy / distance;
-    float nz = dz / distance;
-
-    // 겹침 해결 (질량 비율 기반)
-    float overlap = (ball1->Radius + ball2->Radius) - distance;
-    if (overlap > 0)
-    {
-        float totalMass = ball1->Mass + ball2->Mass;
-        float separation1 = overlap * (ball2->Mass / totalMass);
-        float separation2 = overlap * (ball1->Mass / totalMass);
-
-        ball1->Location.x -= separation1 * nx;
-        ball1->Location.y -= separation1 * ny;
-        ball1->Location.z -= separation1 * nz;
-
-        ball2->Location.x += separation2 * nx;
-        ball2->Location.y += separation2 * ny;
-        ball2->Location.z += separation2 * nz;
-    }
-
-    // 속도를 법선/접선 성분으로 분해
-    // Ball1의 법선/접선 속도 성분
-    float v1n = ball1->Velocity.x * nx + ball1->Velocity.y * ny + ball1->Velocity.z * nz; // 법선 성분
-    float v1tx = ball1->Velocity.x - v1n * nx; // 접선 성분 X
-    float v1ty = ball1->Velocity.y - v1n * ny; // 접선 성분 Y
-    float v1tz = ball1->Velocity.z - v1n * nz; // 접선 성분 Z
-
-    // Ball2의 법선/접선 속도 성분
-    float v2n = ball2->Velocity.x * nx + ball2->Velocity.y * ny + ball2->Velocity.z * nz; // 법선 성분
-    float v2tx = ball2->Velocity.x - v2n * nx; // 접선 성분 X
-    float v2ty = ball2->Velocity.y - v2n * ny; // 접선 성분 Y
-    float v2tz = ball2->Velocity.z - v2n * nz; // 접선 성분 Z
-
-    // 이미 분리되고 있다면 충돌 처리 안 함
-    if (v2n - v1n >= 0) return;
-
-    // 탄성 충돌 공식 (법선 방향만)
-    float m1 = ball1->Mass;
-    float m2 = ball2->Mass;
-
-    // 1차원 탄성 충돌 공식 적용
-    float v1n_new = ((m1 - m2) * v1n + 2 * m2 * v2n) / (m1 + m2);
-    float v2n_new = ((m2 - m1) * v2n + 2 * m1 * v1n) / (m1 + m2);
-
-    // 최종 속도 계산 (법선 + 접선)
-    // Ball1 최종 속도
-    ball1->Velocity.x = v1n_new * nx + v1tx;
-    ball1->Velocity.y = v1n_new * ny + v1ty;
-    ball1->Velocity.z = v1n_new * nz + v1tz;
-
-    // Ball2 최종 속도
-    ball2->Velocity.x = v2n_new * nx + v2tx;
-    ball2->Velocity.y = v2n_new * ny + v2ty;
-    ball2->Velocity.z = v2n_new * nz + v2tz;
-}
-
-// 마우스 위치에서 가장 가까운 볼 찾기
-int FindBallAtPosition(float worldX, float worldY)
-{
-    int closestBall = -1;
-    float closestDistance = FLT_MAX;
-
-    for (int i = 0; i < CurrentBallCount; i++)
-    {
-        if (PrimitiveList[i])
-        {
-            UBall* ball = static_cast<UBall*>(PrimitiveList[i]);
-
-            // 마우스 위치와 볼 중심 사이의 거리
-            float dx = worldX - ball->Location.x;
-            float dy = worldY - ball->Location.y;
-            float distance = static_cast<float>(sqrt(dx * dx + dy * dy));
-
-            // 볼 영역 안에 클릭했고, 가장 가까운 볼인지 확인
-            if (distance <= ball->Radius && distance < closestDistance)
-            {
-                closestDistance = distance;
-                closestBall = i;
-            }
-        }
-    }
-
-    return closestBall;
-}
-
-// 지정된 위치의 볼을 5개로 분열
-void SplitBallAtPosition(float worldX, float worldY)
-{
-    int ballIndex = FindBallAtPosition(worldX, worldY);
-    if (ballIndex == -1) return; // 클릭된 볼이 없음
-
-    UBall* originalBall = static_cast<UBall*>(PrimitiveList[ballIndex]);
-
-    // 새로운 볼의 크기 계산 (반으로 줄이되, 최솟값 0.02)
-    float newRadius = originalBall->Radius * 0.5f;
-    if (newRadius < 0.02f) return; // 너무 작아지면 분열 안 함
-
-    // 원래 볼의 정보 저장
-    FVector originalLocation = originalBall->Location;
-    FVector originalVelocity = originalBall->Velocity;
-
-    // 원래 볼 삭제
-    delete PrimitiveList[ballIndex];
-
-    // 배열에서 제거 (뒤의 요소들을 앞으로 이동)
-    for (int i = ballIndex; i < CurrentBallCount - 1; i++)
-    {
-        PrimitiveList[i] = PrimitiveList[i + 1];
-    }
-    CurrentBallCount--;
-
-    // 5개의 새로운 볼 생성
-    for (int i = 0; i < 5; i++)
-    {
-        // 배열 크기 확장 확인
-        if (CurrentBallCount >= MaxBallCapacity)
-        {
-            int newCapacity = MaxBallCapacity == 0 ? 10 : MaxBallCapacity * 2;
-            UPrimitive** newList = new UPrimitive * [newCapacity];
-
-            for (int j = 0; j < CurrentBallCount; j++)
-            {
-                newList[j] = PrimitiveList[j];
-            }
-
-            delete[] PrimitiveList;
-            PrimitiveList = newList;
-            MaxBallCapacity = newCapacity;
-        }
-
-        // 새 볼 생성
-        UBall* newBall = new UBall();
-        newBall->SetRadius(newRadius);
-
-        // 원점 중심으로 원형 배치
-        float angle = (float)i * 2.0f * 3.14159f / 5.0f; // 72도씩 분배
-        float spawnDistance = newRadius * 2.5f; // 적당한 간격으로 배치
-
-        newBall->Location.x = originalLocation.x + static_cast<float>(cos(angle)) * spawnDistance;
-        newBall->Location.y = originalLocation.y + static_cast<float>(sin(angle)) * spawnDistance;
-        newBall->Location.z = originalLocation.z;
-
-        // 방사형으로 퍼지는 속도 설정
-        float speedMultiplier = 0.25f;
-        newBall->Velocity.x = originalVelocity.x + static_cast<float>(cos(angle)) * speedMultiplier * 0.005f;
-        newBall->Velocity.y = originalVelocity.y + static_cast<float>(sin(angle)) * speedMultiplier * 0.005f;
-        newBall->Velocity.z = originalVelocity.z;
-
-        // 배열에 추가
-        PrimitiveList[CurrentBallCount] = newBall;
-        CurrentBallCount++;
-    }
-
-    TargetBallCount = CurrentBallCount;
-}
 
 extern LRESULT ImGui_ImplWin32_WndProcHandler(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam);
 
@@ -416,6 +257,13 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
     LARGE_INTEGER startTime, endTime;
     double elapsedTime = 0.0;
 
+    // 플레이어 생성
+    FVector playerPosition = { 0.0f,0.0f,0.0f };
+    FVector playerRotation = { 0.0f, 0.0f, 0.0f };
+    FVector playerScale = { 1.0f, 1.0f, 1.0f };
+
+    UPlayer* player= new UPlayer(playerPosition, playerRotation);
+
     // Main Loop (Quit Message가 들어오기 전까지 아래 Loop를 무한히 실행하게 됨)
     while (bIsExit == false)
     {
@@ -446,20 +294,24 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
         renderer.Prepare();
         renderer.PrepareShader();
 
-        // 모든 공 렌더링
-        for (int i = 0; i < CurrentBallCount; i++)
-        {
-            if (PrimitiveList[i])
-            {
-                UBall* ball = static_cast<UBall*>(PrimitiveList[i]);
+        player->Update(UTimeManager::Instance().GetDeltaTime());
+        player->Render(&renderer, vertexBufferSphere, numVerticesSphere);
 
-                // 각 공의 위치와 크기로 오프셋과 스케일 설정
-                float scale = ball->Radius;
-                renderer.UpdateConstant(ball->Location, scale);
-                renderer.UpdateTexture(nullptr);
-                renderer.RenderPrimitive(vertexBufferSphere, numVerticesSphere);
-            }
-        }
+        // 모든 공 
+        // 렌더링
+        //for (int i = 0; i < CurrentBallCount; i++)
+        //{
+        //    if (PrimitiveList[i])
+        //    {
+        //        UBall* ball = static_cast<UBall*>(PrimitiveList[i]);
+
+        //        // 각 공의 위치와 크기로 오프셋과 스케일 설정
+        //        float scale = ball->Radius;
+        //        renderer.UpdateConstant(ball->Location, scale);
+        //        renderer.UpdateTexture(nullptr);
+        //        renderer.RenderPrimitive(vertexBufferSphere, numVerticesSphere);
+        //    }
+        //}
 
         ImGui_ImplDX11_NewFrame();
         ImGui_ImplWin32_NewFrame();
@@ -472,7 +324,6 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
         ImGui::Text("Hello Jungle World!");
         ImGui::Separator();
 
-        ImGui::Text("Total Created: %d", UBall::TotalNumBalls);
 
         ImGui::Separator();
 
@@ -481,10 +332,10 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
         if (TargetBallCount < 1) TargetBallCount = 1;
 
         // 공 개수 적용
-        if (TargetBallCount != CurrentBallCount)
+        /*if (TargetBallCount != CurrentBallCount)
         {
             SetBallCount(TargetBallCount);
-        }
+        }*/
         ImGui::Separator();
 
         ////////////////////////////////////
