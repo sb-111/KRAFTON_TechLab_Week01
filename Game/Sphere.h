@@ -2,7 +2,7 @@
 #pragma once
 #include "pch.h"
 
-FVertexSimple sphere_vertices[] = {
+FVertexColor sphere_vertices[] = {
 	{ 0.000000f, 1.000000f, 0.000000f, 0.500000f, 1.000000f, 0.500000f, 1.000000f },
 	{ 0.156434f, 0.987688f, 0.000000f, 0.578217f, 0.993844f, 0.500000f, 1.000000f },
 	{ 0.148778f, 0.987688f, 0.048341f, 0.574389f, 0.993844f, 0.524170f, 1.000000f },
@@ -2406,14 +2406,14 @@ FVertexSimple sphere_vertices[] = {
 };
 
 // 삼각형을 하드 코딩
-FVertexSimple triangle_vertices[] =
+FVertexColor triangle_vertices[] =
 {
 	{  0.0f,  1.0f, 0.0f,  1.0f, 0.0f, 0.0f, 1.0f }, // Top vertex (red)
 	{  1.0f, -1.0f, 0.0f,  0.0f, 1.0f, 0.0f, 1.0f }, // Bottom-right vertex (green)
 	{ -1.0f, -1.0f, 0.0f,  0.0f, 0.0f, 1.0f, 1.0f }  // Bottom-left vertex (blue)
 };
 
-FVertexSimple cube_vertices[] =
+FVertexColor cube_vertices[] =
 {
 	// Front face (Z+)
 	{ -0.5f, -0.5f,  0.5f,  1.0f, 0.0f, 0.0f, 1.0f }, // Bottom-left (red)
@@ -2462,4 +2462,56 @@ FVertexSimple cube_vertices[] =
 	{ -0.5f, -0.5f,  0.5f,  1.0f, 0.0f, 0.0f, 1.0f }, // Top-left (red)
 	{  0.5f, -0.5f,  0.5f,  0.0f, 1.0f, 0.0f, 1.0f }, // Top-right (green)
 	{  0.5f, -0.5f, -0.5f,  1.0f, 0.0f, 0.5f, 1.0f }, // Bottom-right (purple)
+};
+
+FVertexTexture cube_texture_vertices[] =
+{
+	// Front face (Z+)
+	{ -0.5f, -0.5f,  0.5f, 0.0f, 1.0f }, // Bottom-left
+	{ -0.5f,  0.5f,  0.5f, 0.0f, 0.0f }, // Top-left
+	{  0.5f, -0.5f,  0.5f, 1.0f, 1.0f }, // Bottom-right
+	{ -0.5f,  0.5f,  0.5f, 0.0f, 0.0f }, // Top-left
+	{  0.5f,  0.5f,  0.5f, 1.0f, 0.0f }, // Top-right
+	{  0.5f, -0.5f,  0.5f, 1.0f, 1.0f }, // Bottom-right
+
+	// All other faces are not textured. We can use UVs that sample a single point.
+	// Back face (Z-)
+	{ -0.5f, -0.5f, -0.5f, 0.0f, 0.0f },
+	{  0.5f, -0.5f, -0.5f, 0.0f, 0.0f },
+	{ -0.5f,  0.5f, -0.5f, 0.0f, 0.0f },
+	{ -0.5f,  0.5f, -0.5f, 0.0f, 0.0f },
+	{  0.5f, -0.5f, -0.5f, 0.0f, 0.0f },
+	{  0.5f,  0.5f, -0.5f, 0.0f, 0.0f },
+
+	// Left face (X-)
+	{ -0.5f, -0.5f, -0.5f, 0.0f, 0.0f },
+	{ -0.5f,  0.5f, -0.5f, 0.0f, 0.0f },
+	{ -0.5f, -0.5f,  0.5f, 0.0f, 0.0f },
+	{ -0.5f,  0.5f, -0.5f, 0.0f, 0.0f },
+	{ -0.5f,  0.5f,  0.5f, 0.0f, 0.0f },
+	{ -0.5f, -0.5f,  0.5f, 0.0f, 0.0f },
+
+	// Right face (X+)
+	{  0.5f, -0.5f, -0.5f, 0.0f, 0.0f },
+	{  0.5f, -0.5f,  0.5f, 0.0f, 0.0f },
+	{  0.5f,  0.5f, -0.5f, 0.0f, 0.0f },
+	{  0.5f,  0.5f, -0.5f, 0.0f, 0.0f },
+	{  0.5f, -0.5f,  0.5f, 0.0f, 0.0f },
+	{  0.5f,  0.5f,  0.5f, 0.0f, 0.0f },
+
+	// Top face (Y+)
+	{ -0.5f,  0.5f, -0.5f, 0.0f, 0.0f },
+	{ -0.5f,  0.5f,  0.5f, 0.0f, 0.0f },
+	{  0.5f,  0.5f, -0.5f, 0.0f, 0.0f },
+	{ -0.5f,  0.5f,  0.5f, 0.0f, 0.0f },
+	{  0.5f,  0.5f,  0.5f, 0.0f, 0.0f },
+	{  0.5f,  0.5f, -0.5f, 0.0f, 0.0f },
+
+	// Bottom face (Y-)
+	{ -0.5f, -0.5f, -0.5f, 0.0f, 0.0f },
+	{ -0.5f, -0.5f,  0.5f, 0.0f, 0.0f },
+	{  0.5f, -0.5f, -0.5f, 0.0f, 0.0f },
+	{ -0.5f, -0.5f,  0.5f, 0.0f, 0.0f },
+	{  0.5f, -0.5f,  0.5f, 0.0f, 0.0f },
+	{  0.5f, -0.5f, -0.5f, 0.0f, 0.0f },
 };
