@@ -135,7 +135,7 @@
     <ClCompile Include="ImGui\imgui_tables.cpp" />
     <ClCompile Include="ImGui\imgui_widgets.cpp" />
     <ClCompile Include="main.cpp" />
-    <ClCompile Include="UEnemy.cpp" />
+    <ClCompile Include="UItem.cpp" />
     <ClCompile Include="UPlayer.cpp" />
     <ClCompile Include="Renderer.cpp" />
     <ClCompile Include="TimeManager.cpp" />
@@ -165,6 +165,7 @@
     <ClInclude Include="ImGui\imstb_textedit.h" />
     <ClInclude Include="ImGui\imstb_truetype.h" />
     <ClInclude Include="InputManager.h" />
+    <ClInclude Include="UItem.h" />
     <ClInclude Include="pch.h" />
     <ClInclude Include="UEnemy.h" />
     <ClInclude Include="UPlayer.h" />

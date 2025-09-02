@@ -78,6 +78,7 @@ public:
     void RenderPrimitive(ID3D11Buffer* pBuffer, UINT numVertices);
 
     ID3D11Buffer* CreateVertexBuffer(FVertexSimple* vertices, UINT byteWidth);
+    ID3D11Buffer* CreateVertexBuffer(FVertexTexture* vertices, UINT byteWidth);
 
     void ReleaseVertexBuffer(ID3D11Buffer* vertexBuffer);
 
