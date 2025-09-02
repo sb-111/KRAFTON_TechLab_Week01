@@ -167,6 +167,7 @@
     <ClInclude Include="InputManager.h" />
     <ClInclude Include="UItem.h" />
     <ClInclude Include="pch.h" />
+    <ClInclude Include="UEnemy.h" />
     <ClInclude Include="UPlayer.h" />
     <ClInclude Include="Primitive.h" />
     <ClInclude Include="Renderer.h" />
