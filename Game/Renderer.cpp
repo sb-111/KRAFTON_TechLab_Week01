@@ -24,6 +24,18 @@ void URenderer::Create(HWND hWindow)
     blendDesc.RenderTarget[0].RenderTargetWriteMask = D3D11_COLOR_WRITE_ENABLE_ALL;
 
     Device->CreateBlendState(&blendDesc, &BlendState);
+
+    //샘플러 상태 생성
+    D3D11_SAMPLER_DESC sampDesc = {};
+    sampDesc.Filter = D3D11_FILTER_MIN_MAG_MIP_LINEAR;
+    sampDesc.AddressU = D3D11_TEXTURE_ADDRESS_WRAP;
+    sampDesc.AddressV = D3D11_TEXTURE_ADDRESS_WRAP;
+    sampDesc.AddressW = D3D11_TEXTURE_ADDRESS_WRAP;
+    sampDesc.ComparisonFunc = D3D11_COMPARISON_NEVER;
+    sampDesc.MinLOD = 0;
+    sampDesc.MaxLOD = D3D11_FLOAT32_MAX;
+
+    Device->CreateSamplerState(&sampDesc, &SamplerState);
 }
 
 void URenderer::CreateDeviceAndSwapChain(HWND hWindow)
@@ -160,7 +172,8 @@ void URenderer::CreateShader()
     D3D11_INPUT_ELEMENT_DESC layout[] =
     {
         { "POSITION", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, 0, D3D11_INPUT_PER_VERTEX_DATA, 0 },
-        { "COLOR", 0, DXGI_FORMAT_R32G32B32A32_FLOAT, 0, 12, D3D11_INPUT_PER_VERTEX_DATA, 0 },
+        //{ "COLOR", 0, DXGI_FORMAT_R32G32B32A32_FLOAT, 0, 12, D3D11_INPUT_PER_VERTEX_DATA, 0 },
+        { "TEXCOORD", 0, DXGI_FORMAT_R32G32_FLOAT, 0, D3D11_APPEND_ALIGNED_ELEMENT, D3D11_INPUT_PER_VERTEX_DATA, 0 },
     };
 
     Device->CreateInputLayout(layout, ARRAYSIZE(layout), vertexshaderCSO->GetBufferPointer(), vertexshaderCSO->GetBufferSize(), &SimpleInputLayout);
@@ -169,6 +182,14 @@ void URenderer::CreateShader()
 
     vertexshaderCSO->Release();
     pixelshaderCSO->Release();
+
+    DirectX::TexMetadata md;
+    DirectX::ScratchImage img;
+    HRESULT hr = DirectX::LoadFromWICFile(L"golem.png", DirectX::WIC_FLAGS_NONE, &md, img);
+    if (SUCCEEDED(hr))
+    {
+        DirectX::CreateShaderResourceView(Device, img.GetImages(), img.GetImageCount(), md, &TestTextureView);
+    }
 }
 
 void URenderer::ReleaseShader()
@@ -189,6 +210,12 @@ void URenderer::ReleaseShader()
     {
         SimpleVertexShader->Release();
         SimpleVertexShader = nullptr;
+    }
+
+    if (TestTextureView)
+    {
+        TestTextureView->Release();
+        TestTextureView = nullptr;
     }
 }
 
@@ -215,6 +242,12 @@ void URenderer::PrepareShader()
     if (ConstantBuffer)
     {
         DeviceContext->VSSetConstantBuffers(0, 1, &ConstantBuffer);
+    }
+
+    // 픽셀 셰이더에 텍스처와 샘플러를 설정합니다.
+    if (SamplerState)
+    {
+        DeviceContext->PSSetSamplers(0, 1, &SamplerState);
     }
 }
 
@@ -281,5 +314,17 @@ void URenderer::UpdateConstant(FVector Offset, float Scale)
             constants->Scale = Scale;
         }
         DeviceContext->Unmap(ConstantBuffer, 0);
+    }
+}
+
+void URenderer::UpdateTexture(ID3D11ShaderResourceView* Texture)
+{
+    if (Texture)
+    {
+        DeviceContext->PSSetShaderResources(0, 1, &Texture);
+    }
+    else if (TestTextureView)
+    {
+        DeviceContext->PSSetShaderResources(0, 1, &TestTextureView);
     }
 }
