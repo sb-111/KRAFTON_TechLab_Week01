@@ -1,0 +1,38 @@
+#pragma once
+
+#include <windows.h>
+
+// D3D 사용에 필요한 라이브러리들을 링크합니다.
+#pragma comment(lib, "user32")
+#pragma comment(lib, "d3d11")
+#pragma comment(lib, "d3dcompiler")
+
+// D3D 사용에 필요한 헤더파일들을 포함합니다.
+#include <d3d11.h>
+#include <d3dcompiler.h>
+
+// ImGui
+#include "ImGui/imgui.h"
+#include "ImGui/imgui_internal.h"
+#include "ImGui/imgui_impl_dx11.h"
+#include "imGui/imgui_impl_win32.h"
+
+// 1. Define the triangle vertices
+struct FVertexSimple
+{
+    float x, y, z;    // Position
+    float r, g, b, a; // Color
+};
+
+// Structure for a 3D vector
+struct FVector
+{
+    float x, y, z;
+    FVector(float _x = 0, float _y = 0, float _z = 0) : x(_x), y(_y), z(_z) {}
+};
+
+// 화면 경계
+const float LEFT_BORDER = -1.0f;
+const float RIGHT_BORDER = 1.0f;
+const float TOP_BORDER = 1.0f;
+const float BOTTOM_BORDER = -1.0f;
