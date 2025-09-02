@@ -25,6 +25,9 @@ public:
 
     ID3D11BlendState* BlendState = nullptr;
 
+    ID3D11ShaderResourceView* TestTextureView;
+    ID3D11SamplerState* SamplerState = nullptr;
+
     struct FConstants
     {
         FVector Offset;
@@ -78,4 +81,6 @@ public:
     void ReleaseConstantBuffer();
 
     void UpdateConstant(FVector Offset, float Scale = 1.0f);
+
+    void UpdateTexture(ID3D11ShaderResourceView* Texture);
 };

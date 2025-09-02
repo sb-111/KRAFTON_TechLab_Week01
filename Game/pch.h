@@ -11,6 +11,13 @@
 #include <d3d11.h>
 #include <d3dcompiler.h>
 
+#ifdef _DEBUG
+#pragma comment(lib, "DirectXTex/DirectXTex_debug.lib")
+#else
+#pragma comment(lib, "DirectXTex/DirectXTex.lib")
+#endif
+#include <DirectXTex/DirectXTex.h>
+
 // ImGui
 #include "ImGui/imgui.h"
 #include "ImGui/imgui_internal.h"

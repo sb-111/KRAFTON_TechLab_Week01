@@ -447,6 +447,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
                 // 각 공의 위치와 크기로 오프셋과 스케일 설정
                 float scale = ball->Radius;
                 renderer.UpdateConstant(ball->Location, scale);
+                renderer.UpdateTexture(nullptr);
                 renderer.RenderPrimitive(vertexBufferSphere, numVerticesSphere);
             }
         }
