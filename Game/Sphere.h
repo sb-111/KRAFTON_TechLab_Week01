@@ -2,7 +2,7 @@
 #pragma once
 #include "pch.h"
 
-FVertexColor sphere_vertices[] = {
+FVertexSimple sphere_vertices[] = {
 	{ 0.000000f, 1.000000f, 0.000000f, 0.500000f, 1.000000f, 0.500000f, 1.000000f },
 	{ 0.156434f, 0.987688f, 0.000000f, 0.578217f, 0.993844f, 0.500000f, 1.000000f },
 	{ 0.148778f, 0.987688f, 0.048341f, 0.574389f, 0.993844f, 0.524170f, 1.000000f },
@@ -2406,14 +2406,14 @@ FVertexColor sphere_vertices[] = {
 };
 
 // 삼각형을 하드 코딩
-FVertexColor triangle_vertices[] =
+FVertexSimple triangle_vertices[] =
 {
 	{  0.0f,  1.0f, 0.0f,  1.0f, 0.0f, 0.0f, 1.0f }, // Top vertex (red)
 	{  1.0f, -1.0f, 0.0f,  0.0f, 1.0f, 0.0f, 1.0f }, // Bottom-right vertex (green)
 	{ -1.0f, -1.0f, 0.0f,  0.0f, 0.0f, 1.0f, 1.0f }  // Bottom-left vertex (blue)
 };
 
-FVertexColor cube_vertices[] =
+FVertexSimple cube_vertices[] =
 {
 	// Front face (Z+)
 	{ -0.5f, -0.5f,  0.5f,  1.0f, 0.0f, 0.0f, 1.0f }, // Bottom-left (red)

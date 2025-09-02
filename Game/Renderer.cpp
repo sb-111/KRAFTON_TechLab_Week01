@@ -178,7 +178,7 @@ void URenderer::CreateShader()
 
     Device->CreateInputLayout(layout, ARRAYSIZE(layout), vertexshaderCSO->GetBufferPointer(), vertexshaderCSO->GetBufferSize(), &SimpleInputLayout);
 
-    Stride = sizeof(FVertexColor);
+    Stride = sizeof(FVertexSimple);
 
     vertexshaderCSO->Release();
     pixelshaderCSO->Release();
@@ -259,7 +259,7 @@ void URenderer::RenderPrimitive(ID3D11Buffer* pBuffer, UINT numVertices)
     DeviceContext->Draw(numVertices, 0);
 }
 
-ID3D11Buffer* URenderer::CreateVertexBuffer(FVertexColor* vertices, UINT byteWidth)
+ID3D11Buffer* URenderer::CreateVertexBuffer(FVertexSimple* vertices, UINT byteWidth)
 {
     // 2. Create a vertex buffer
     D3D11_BUFFER_DESC vertexbufferdesc = {};
