@@ -1,0 +1,26 @@
+#pragma once
+#include "Primitive.h"
+#include "Renderer.h"
+
+// Abstract
+class UGameObject
+{
+public:
+	FVector Location;
+	FVector Rotation;
+	FVector Scale;
+
+	FVector Velocity;
+	float bIsAlive;
+
+	UGameObject(FVector location, FVector rotation, FVector velocity, FVector scale = { 1.0f, 1.0f, 1.0f })
+		: Location(location), Rotation(rotation), Scale(scale), Velocity(velocity), bIsAlive(true) {
+	}
+
+	virtual ~UGameObject() {}
+	virtual bool CheckCollision(UGameObject* other);
+	virtual void OnCollision(UGameObject* other) = 0;
+	virtual void Update(float deltaTime) = 0;
+	virtual void Render(URenderer* renderer, ID3D11Buffer* vertexBuffer, UINT numVertices);
+
+};
