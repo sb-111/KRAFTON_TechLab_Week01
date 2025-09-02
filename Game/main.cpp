@@ -5,7 +5,7 @@
 #include "Sphere.h"
 #include "Primitive.h"
 #include "UPlayer.h"
-
+#include "UEnemy.h"
 
 // 동적 공 관리를 위한 전역 변수들
 UPrimitive** PrimitiveList = nullptr;  // 동적 배열
@@ -54,6 +54,22 @@ int TargetBallCount = 1;
 //    PrimitiveList[CurrentBallCount] = newBall;
 //    CurrentBallCount++;
 //}
+
+// 좌상단(0,0) 픽셀 기준, 1024x1024 스크린 → 월드(-1..+1)
+inline FVector PixelToWorld(int px, int py, int W, int H)
+{
+    float nx = (static_cast<float>(px) / (W * 0.5f)) - 1.0f; // 0..W → -1..+1
+    float ny = 1.0f - (static_cast<float>(py) / (H * 0.5f)); // 0..H(top→down) → +1..-1
+    return FVector{ nx, ny, 0.0f };
+}
+
+inline FVector NormalizeSafe(const FVector& v, float eps = 1e-6f)
+{
+    float len2 = v.x * v.x + v.y * v.y + v.z * v.z;
+    if (len2 < eps) return FVector{ 0,0,0 };
+    float invLen = 1.0f / std::sqrt(len2);
+    return FVector{ v.x * invLen, v.y * invLen, v.z * invLen };
+}
 
 // 임의의 공 삭제 함수
 void DeleteRandomBall()
@@ -264,6 +280,29 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
 
     UPlayer* player= new UPlayer(playerPosition, playerRotation, playerScale);
 
+    int enemyCount = 10;
+    UEnemy** enemyList = new UEnemy*[enemyCount];
+
+    for (int i = 0; i < enemyCount; i++)
+    {
+        int spawnX = std::rand() % 1024;
+        int spawnY = -(std::rand() % 101);
+
+        FVector spawnPos = PixelToWorld(spawnX, spawnY, 1024, 1024);
+        FVector playerPosNow = player->Location;
+        FVector dir = NormalizeSafe(FVector{
+            playerPosNow.x - spawnPos.x,
+            playerPosNow.y - spawnPos.y,
+            playerPosNow.z - spawnPos.z
+        });
+
+        const float ENEMY_SPEED = 0.35f;
+        FVector vel = FVector{ dir.x * ENEMY_SPEED, dir.y * ENEMY_SPEED, 0.0f };
+
+        enemyList[i] = new UEnemy(spawnPos, vel);
+        enemyList[i]->Scale = { 0.03f, 0.03f, 0.03f };
+    }
+
     // Main Loop (Quit Message가 들어오기 전까지 아래 Loop를 무한히 실행하게 됨)
     while (bIsExit == false)
     {
@@ -298,6 +337,15 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
         player->CalculateWorldMatrix();
         player->Render(&renderer, vertexBufferSphere, numVerticesSphere);
 
+        // 적 렌더링
+        for (int i = 0; i < enemyCount; i++)
+        {
+            UEnemy* enemy = enemyList[i];
+
+            enemy->Update(UTimeManager::Instance().GetDeltaTime());
+            enemy->CalculateWorldMatrix();
+            enemy->Render(&renderer, vertexBufferSphere, numVerticesSphere);
+        }
         // 모든 공 
         // 렌더링
         //for (int i = 0; i < CurrentBallCount; i++)
@@ -356,6 +404,12 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
     ImGui::DestroyContext();
 
     CleanupBalls();
+
+    for (int i = 0; i < enemyCount; i++)
+    {
+        delete enemyList[i];
+    }
+    delete[] enemyList;
 
     // D3D11 소멸 시키는 함수를 호출합니다.
     renderer.ReleaseVertexBuffer(vertexBufferSphere);
