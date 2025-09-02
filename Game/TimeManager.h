@@ -11,7 +11,7 @@ public:
 
     void Initialize();      // 시작 시 1회 호출
     void Reset();           // 시간 리셋
-    void Tick();            // 프레임마다 1회 호출
+    void Update();            // 프레임마다 1회 호출
 
     double GetDeltaTime() const { return DeltaTime; }       // 스케일 적용된 델타(초)
     double GetTotalTime() const { return TotalTime; }       // 스케일 적용 누적(초)

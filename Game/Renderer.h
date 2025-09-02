@@ -34,6 +34,11 @@ public:
         float Scale;
     };
 
+    struct FConstantWorld
+    {
+        DirectX::XMMATRIX WorldMatrix;
+    };
+
 public:
     // 렌더러 초기화 함수
     void Create(HWND hWindow);
@@ -81,6 +86,8 @@ public:
     void ReleaseConstantBuffer();
 
     void UpdateConstant(FVector Offset, float Scale = 1.0f);
+
+    void UpdateConstant(DirectX::XMMATRIX WorldMatrix);
 
     void UpdateTexture(ID3D11ShaderResourceView* Texture);
 };

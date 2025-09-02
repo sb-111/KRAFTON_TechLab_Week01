@@ -161,11 +161,11 @@ void URenderer::CreateShader()
     ID3DBlob* vertexshaderCSO;
     ID3DBlob* pixelshaderCSO;
 
-    D3DCompileFromFile(L"ShaderW0.hlsl", nullptr, nullptr, "mainVS", "vs_5_0", 0, 0, &vertexshaderCSO, nullptr);
+    D3DCompileFromFile(L"ShaderW1.hlsl", nullptr, nullptr, "mainVS", "vs_5_0", 0, 0, &vertexshaderCSO, nullptr);
 
     Device->CreateVertexShader(vertexshaderCSO->GetBufferPointer(), vertexshaderCSO->GetBufferSize(), nullptr, &SimpleVertexShader);
 
-    D3DCompileFromFile(L"ShaderW0.hlsl", nullptr, nullptr, "mainPS", "ps_5_0", 0, 0, &pixelshaderCSO, nullptr);
+    D3DCompileFromFile(L"ShaderW1.hlsl", nullptr, nullptr, "mainPS", "ps_5_0", 0, 0, &pixelshaderCSO, nullptr);
 
     Device->CreatePixelShader(pixelshaderCSO->GetBufferPointer(), pixelshaderCSO->GetBufferSize(), nullptr, &SimplePixelShader);
 
@@ -284,7 +284,7 @@ void URenderer::ReleaseVertexBuffer(ID3D11Buffer* vertexBuffer)
 void URenderer::CreateConstantBuffer()
 {
     D3D11_BUFFER_DESC constantbufferdesc = {};
-    constantbufferdesc.ByteWidth = sizeof(FConstants) + 0xf & 0xfffffff0; // ensure constant buffer size is multiple of 16 bytes
+    constantbufferdesc.ByteWidth = sizeof(FConstantWorld) + 0xf & 0xfffffff0; // ensure constant buffer size is multiple of 16 bytes
     constantbufferdesc.Usage = D3D11_USAGE_DYNAMIC; // will be updated from CPU every frame
     constantbufferdesc.CPUAccessFlags = D3D11_CPU_ACCESS_WRITE;
     constantbufferdesc.BindFlags = D3D11_BIND_CONSTANT_BUFFER;
@@ -312,6 +312,21 @@ void URenderer::UpdateConstant(FVector Offset, float Scale)
         {
             constants->Offset = Offset;
             constants->Scale = Scale;
+        }
+        DeviceContext->Unmap(ConstantBuffer, 0);
+    }
+}
+
+void URenderer::UpdateConstant(DirectX::XMMATRIX WorldMatrix)
+{
+    if (ConstantBuffer)
+    {
+        D3D11_MAPPED_SUBRESOURCE constantbufferMSR;
+
+        DeviceContext->Map(ConstantBuffer, 0, D3D11_MAP_WRITE_DISCARD, 0, &constantbufferMSR); // update constant buffer every frame
+        FConstantWorld* constants = (FConstantWorld*)constantbufferMSR.pData;
+        {
+            constants->WorldMatrix = WorldMatrix;
         }
         DeviceContext->Unmap(ConstantBuffer, 0);
     }

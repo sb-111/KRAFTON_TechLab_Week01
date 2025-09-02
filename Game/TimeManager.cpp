@@ -15,7 +15,7 @@ void UTimeManager::Reset() {
     TotalTime = 0.0;
 }
 
-void UTimeManager::Tick() {
+void UTimeManager::Update() {
     if (!bInitialized) Initialize();
 
     QueryPerformanceCounter(&CurrentTime);
