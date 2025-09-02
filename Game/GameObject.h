@@ -14,7 +14,7 @@ public:
 
 	FVector Velocity;
 	float bIsAlive;
-
+	UGameObject() { }
 	UGameObject(FVector location, FVector rotation, FVector velocity, FVector scale = { 1.0f, 1.0f, 1.0f })
 		: Location(location), Rotation(rotation), Scale(scale), Velocity(velocity), bIsAlive(true) {
 	}
