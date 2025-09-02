@@ -1,4 +1,7 @@
 #pragma once
+#include <vector>
+#include <algorithm>
+#include <random>
 #include "pch.h"
 
 class URenderer;
@@ -12,7 +15,10 @@ enum class EGameState
 class UGameManager
 {
 public:
-    static UGameManager* GetInstance();
+    static UGameManager& Instance() {
+        static UGameManager inst;
+        return inst;
+    }
 
     void Initialize();
     void Update(float DeltaTime);
@@ -44,7 +50,7 @@ public:
     void ProcessInput(MSG* Msg);
 
 private:
-	static UGameManager* Instance;
+    UGameManager();
 
 	EGameState CurrentState = EGameState::PLAYING;
     EGameState PreviousState = EGameState::PLAYING;
@@ -74,5 +80,10 @@ private:
     float EnemySpeedMultiplier = 1.0f;
     int MaxEnemiesPerLevel = 20;
     int EnemiesSpawnedThisLevel = 0;
+
+    // ·£´ý »ý¼º±â
+    std::mt19937 RandomGen;
+    std::uniform_real_distribution<float> RandomFloat;
+    std::uniform_int_distribution<int> RandomInt;
 };
 
