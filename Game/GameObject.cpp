@@ -21,6 +21,7 @@ bool UGameObject::CheckCollision(UGameObject* other)
 void UGameObject::Render(URenderer* renderer, ID3D11Buffer* vertexBuffer, UINT numVertices)
 {
     //renderer->UpdateConstant(this->Location, this->Scale);
+    renderer->UpdateTexture(nullptr);
     renderer->RenderPrimitive(vertexBuffer, numVertices);
 }
 
