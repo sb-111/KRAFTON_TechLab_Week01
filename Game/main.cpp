@@ -260,15 +260,13 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
     // 플레이어 생성
     FVector playerPosition = { 0.0f,0.0f,0.0f };
     FVector playerRotation = { 0.0f, 0.0f, 0.0f };
-    FVector playerScale = { 1.f, 1.f, 1.f };
+    FVector playerScale = { 0.05f, 0.05f, 0.05f };
 
     UPlayer* player= new UPlayer(playerPosition, playerRotation, playerScale);
 
     // Main Loop (Quit Message가 들어오기 전까지 아래 Loop를 무한히 실행하게 됨)
     while (bIsExit == false)
     {
-        // 루프 시작 시간 기록
-        QueryPerformanceCounter(&startTime);
         MSG msg;
 
         // 처리할 메시지가 더 이상 없을때 까지 수행
@@ -289,6 +287,8 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
 
         ////////////////////////////////////////////
         // 매번 실행되는 코드를 여기에 추가합니다.
+        UTimeManager::Instance().Update();
+        UInputManager::Instance().Update();
 
         // 준비 작업
         renderer.Prepare();
@@ -348,18 +348,6 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
         // 다 그렸으면 버퍼를 교환
         renderer.SwapBuffer();
         ////////////////////////////////////////////
-
-        do
-        {
-            Sleep(0);
-
-            // 루프 종료 시간 기록
-            QueryPerformanceCounter(&endTime);
-
-            // 한 프레임이 소요된 시간 계산 (밀리초 단위로 변환)
-            elapsedTime = (endTime.QuadPart - startTime.QuadPart) * 1000.0 / frequency.QuadPart;
-
-        } while (elapsedTime < targetFrameTime);
     }
 
     // 소멸하는 코드를 여기에 추가합니다.

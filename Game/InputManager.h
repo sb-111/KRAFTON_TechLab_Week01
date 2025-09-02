@@ -19,10 +19,10 @@ public:
         return inst;
     }
 
-    //void Update()
-    //{
-    //    memcpy(PrevKeyStates, KeyStates, sizeof(KeyStates));
-    //}
+    void Update()
+    {
+        memcpy(PrevKeyStates, KeyStates, sizeof(KeyStates));
+    }
 
     // 키가 눌려있음
     bool IsKeyPressed(int key) const { return KeyStates[key]; }
