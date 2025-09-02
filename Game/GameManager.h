@@ -8,6 +8,7 @@ class URenderer;
 
 enum class EGameState
 {
+    MAIN,
     PLAYING,
     GAME_OVER
 };
@@ -20,34 +21,78 @@ public:
         return inst;
     }
 
+    // 초기화 및 정리
     void Initialize();
-    void Update(float DeltaTime);
-    void Render(URenderer* Renderer);
     void Cleanup();
 
     // 게임 제어
     void StartGame();
-    void PauseGame();
-    void ResumeGame();
     void GameOver();
 
-    // 오브젝트 관리
-    void SpawnEnemy();
-    void SpawnItem();
-    //void SpawnProjectile(Projectile::ProjectileType type, FVector pos, FVector dir, GameObject* owner);
-    void RemoveDeadObjects();
+    // 업데이트
+    void Update();
+    void UpdateGameplay();
+    void UpdateMain();
+    void UpdateGameOver();
 
-    // 충돌 처리
-    void CheckCollisions();
-
-    // 점수 및 레벨
-    void AddScore(int Points);
-    void NextLevel();
-    int GetScore() const { return Score; }
-    int GetLevel() const { return Level; }
+    // 렌더링
+    void Render(URenderer* renderer);
+    void RenderGameObjects(URenderer* renderer);
+    void RenderEffects(URenderer* renderer);
 
     // 입력 처리
-    void ProcessInput(MSG* Msg);
+    void ProcessKeyboardInput();
+    void HandleMainInput();
+    void HandleGameplayInput();
+    //void HandlePauseInput();
+    void HandleGameOverInput();
+
+    // 오브젝트 생성
+    void SpawnEnemy();
+    void SpawnItem();
+    //void SpawnProjectile(int type, FVector position, FVector direction, GameObject* owner);
+    void SpawnEffect(int type, FVector position);
+
+    // 오브젝트 관리
+    void RemoveDeadObjects();
+    void ClearAllObjects();
+    void CheckBoundaries();
+
+    // 충돌 처리
+    //void CheckCollisions();
+    //void HandlePlayerEnemyCollision(LadyBug* player, Enemy* enemy);
+    //void HandlePlayerItemCollision(LadyBug* player, Item* item);
+    //void HandleProjectileEnemyCollision(Projectile* projectile, Enemy* enemy);
+
+    // 게임 로직
+    void AddScore(int points);
+    void NextLevel();
+    void UpdateDifficulty();
+    void CheckLevelCompletion();
+
+    // Getter 함수들
+    EGameState GetState() const { return CurrentState; }
+    int GetScore() const { return Score; }
+    //int GetHighScore() const { return HighScore; }
+    int GetLevel() const { return Level; }
+    //float GetGameTime() const { return GameTime; }
+    //LadyBug* GetPlayer() { return Player; }
+
+    // 적 패턴 생성
+    void CreateEnemyWave(int waveType);
+    void SpawnEnemyFormation(int formationType);
+
+    // 아이템 드롭 확률
+    //bool ShouldDropItem(Enemy* enemy);
+    int SelectItemType();
+
+    // 디버그 정보
+    int GetTotalObjectCount() const;
+    void GetObjectCounts(int& enemies, int& items, int& projectiles, int& effects) const;
+
+    // 시간 관련
+    void SetupTimers();
+    void HandleSlowMotion(float duration = 1.0f, float scale = 0.3f);
 
 private:
     UGameManager();
@@ -63,16 +108,8 @@ private:
 
     // 게임 데이터
     int Score = 0;
-    int HighScore = 0;
+    //int HighScore = 0;
     int Level = 1;
-    float GameTime = 0.0f;
-    float LevelTimer = 0.0f;
-
-    // 스폰 타이머
-    float EnemySpawnTimer = 0.0f;
-    float ItemSpawnTimer = 0.0f;
-    float NextEnemySpawn = 2.0f;
-    float NextItemSpawn = 10.0f;
 
     // 난이도 설정
     float BaseEnemySpawnRate = 2.0f;
