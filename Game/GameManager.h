@@ -5,6 +5,7 @@
 #include "pch.h"
 
 class URenderer;
+class UPlayer;
 
 enum class EGameState
 {
@@ -22,7 +23,7 @@ public:
     }
 
     // 초기화 및 정리
-    void Initialize();
+    void Initialize(ID3D11Buffer* sphereBuffer, UINT sphereVertCount);
     void Cleanup();
 
     // 게임 제어
@@ -36,9 +37,11 @@ public:
     void UpdateGameOver();
 
     // 렌더링
+    void BeginRender(URenderer* renderer);
     void Render(URenderer* renderer);
     void RenderGameObjects(URenderer* renderer);
-    void RenderEffects(URenderer* renderer);
+    void EndRender(URenderer* renderer);
+    //void RenderEffects(URenderer* renderer);
 
     // 입력 처리
     void ProcessKeyboardInput();
@@ -50,8 +53,8 @@ public:
     // 오브젝트 생성
     void SpawnEnemy();
     void SpawnItem();
-    //void SpawnProjectile(int type, FVector position, FVector direction, GameObject* owner);
-    void SpawnEffect(int type, FVector position);
+    void SpawnProjectile(int type, FVector position, FVector direction, GameObject* owner);
+    //void SpawnEffect(int type, FVector position);
 
     // 오브젝트 관리
     void RemoveDeadObjects();
@@ -59,7 +62,7 @@ public:
     void CheckBoundaries();
 
     // 충돌 처리
-    //void CheckCollisions();
+    void CheckCollisions();
     //void HandlePlayerEnemyCollision(LadyBug* player, Enemy* enemy);
     //void HandlePlayerItemCollision(LadyBug* player, Item* item);
     //void HandleProjectileEnemyCollision(Projectile* projectile, Enemy* enemy);
@@ -101,7 +104,7 @@ private:
     EGameState PreviousState = EGameState::PLAYING;
 
 	// 게임 오브젝트 관리
-	//LadyBug* Player;
+	UPlayer* Player;
 	//std::vector<Enemy*> Enemies;
 	//std::vector<Item*> Items;
 	//std::vector<Projectile*> Projectiles;
@@ -122,5 +125,9 @@ private:
     std::mt19937 RandomGen;
     std::uniform_real_distribution<float> RandomFloat;
     std::uniform_int_distribution<int> RandomInt;
+
+    // 렌더링 리소스
+    ID3D11Buffer* SphereVertexBuffer;
+    UINT SphereVertexCount;
 };
 

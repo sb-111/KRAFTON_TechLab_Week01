@@ -16,6 +16,7 @@ void UPlayer::Update(float deltaTime)
 	bool down = input.IsKeyPressed(VK_DOWN) || input.IsKeyPressed('S');
 
 	HandleInput(left, right, up, down, deltaTime);
+	CalculateWorldMatrix();
 }
 
 void UPlayer::HandleInput(bool left, bool right, bool up, bool down, float deltaTime)
