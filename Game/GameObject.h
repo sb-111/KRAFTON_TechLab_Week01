@@ -10,6 +10,8 @@ public:
 	FVector Rotation;
 	FVector Scale;
 
+	DirectX::XMMATRIX WorldMatrix;
+
 	FVector Velocity;
 	float bIsAlive;
 
@@ -23,4 +25,5 @@ public:
 	virtual void Update(float deltaTime) = 0;
 	virtual void Render(URenderer* renderer, ID3D11Buffer* vertexBuffer, UINT numVertices);
 
+	void CalculateWorldMatrix();
 };

@@ -1,6 +1,5 @@
 #include "GameObject.h"
 
-
 // sphere °¡Á¤
 bool UGameObject::CheckCollision(UGameObject* other)
 {
@@ -23,4 +22,13 @@ void UGameObject::Render(URenderer* renderer, ID3D11Buffer* vertexBuffer, UINT n
 {
     //renderer->UpdateConstant(this->Location, this->Scale);
     renderer->RenderPrimitive(vertexBuffer, numVertices);
+}
+
+void UGameObject::CalculateWorldMatrix()
+{
+	DirectX::XMMATRIX matScale = DirectX::XMMatrixScaling(Scale.x, Scale.y, Scale.z);
+	DirectX::XMMATRIX matRotation = DirectX::XMMatrixRotationRollPitchYaw(Rotation.x, Rotation.y, Rotation.z);
+	DirectX::XMMATRIX matTranslation = DirectX::XMMatrixTranslation(Location.x, Location.y, Location.z);
+
+	WorldMatrix = matScale * matRotation * matTranslation;
 }
