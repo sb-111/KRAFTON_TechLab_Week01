@@ -1,4 +1,6 @@
 #include "pch.h"
+#include "TimeManager.h"
+#include "InputManager.h"
 #include "Renderer.h"
 #include "Sphere.h"
 #include "Primitive.h"
@@ -340,9 +342,15 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
     {
         return true;
     }
-
+    
     switch (message)
     {
+    case WM_KEYDOWN:
+        UInputManager::Instance().SetKeyState(wParam, true);
+        break;
+    case WM_KEYUP:
+        UInputManager::Instance().SetKeyState(wParam, false);
+        break;
     case WM_DESTROY:
         // Signal that the app should quit
         PostQuitMessage(0);
@@ -400,7 +408,8 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
     const int targetFPS = 60;
     const double targetFrameTime = 1000.0 / targetFPS; // 한 프레임의 목표 시간 (밀리초 단위)
 
-    // 고성능 타이머 초기화
+    // 타이머 초기화
+    UTimeManager::Instance().Initialize();
     LARGE_INTEGER frequency;
     QueryPerformanceFrequency(&frequency);
 
