@@ -260,9 +260,9 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
     // 플레이어 생성
     FVector playerPosition = { 0.0f,0.0f,0.0f };
     FVector playerRotation = { 0.0f, 0.0f, 0.0f };
-    FVector playerScale = { 1.0f, 1.0f, 1.0f };
+    FVector playerScale = { 1.f, 1.f, 1.f };
 
-    UPlayer* player= new UPlayer(playerPosition, playerRotation);
+    UPlayer* player= new UPlayer(playerPosition, playerRotation, playerScale);
 
     // Main Loop (Quit Message가 들어오기 전까지 아래 Loop를 무한히 실행하게 됨)
     while (bIsExit == false)
@@ -295,6 +295,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
         renderer.PrepareShader();
 
         player->Update(UTimeManager::Instance().GetDeltaTime());
+        player->CalculateWorldMatrix();
         player->Render(&renderer, vertexBufferSphere, numVerticesSphere);
 
         // 모든 공 
