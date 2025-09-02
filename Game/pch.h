@@ -31,6 +31,12 @@ struct FVertexSimple
     float r, g, b, a; // Color
 };
 
+struct FVertexTexture
+{
+    float x, y, z;    // Position
+    float u, v;
+};
+
 // Structure for a 3D vector
 struct FVector
 {
