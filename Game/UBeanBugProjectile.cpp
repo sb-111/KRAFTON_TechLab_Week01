@@ -1,7 +1,13 @@
 #include "UBeanBugProjectile.h"
-
+#include "TimeManager.h"
 void UBeanBugProjectile::Update(float deltaTime)
 {
+	currentTime += UTimeManager::Instance().GetDeltaTime();
+	if (currentTime > deleteTime) 
+	{
+		this->bIsAlive = false;
+		return;
+	}
 	if (BounceCount > MaxBounces)
 	{
 		this->bIsAlive = false;
