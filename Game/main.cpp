@@ -1,4 +1,5 @@
 #include "pch.h"
+#include "GameManager.h"
 #include "TimeManager.h"
 #include "InputManager.h"
 #include "Renderer.h"
@@ -172,8 +173,6 @@ void CleanupBalls()
 //    ball2->Velocity.z = v2n_new * nz + v2tz;
 //}
 
-
-
 extern LRESULT ImGui_ImplWin32_WndProcHandler(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam);
 
 // 각종 메시지를 처리할 함수
@@ -187,10 +186,10 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
     switch (message)
     {
     case WM_KEYDOWN:
-        UInputManager::Instance().SetKeyState(wParam, true);
+        UInputManager::Instance().SetKeyState(static_cast<int>(wParam), true);
         break;
     case WM_KEYUP:
-        UInputManager::Instance().SetKeyState(wParam, false);
+        UInputManager::Instance().SetKeyState(static_cast<int>(wParam), false);
         break;
     case WM_DESTROY:
         // Signal that the app should quit
@@ -222,19 +221,13 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
         CW_USEDEFAULT, CW_USEDEFAULT, 1024, 1024,
         nullptr, nullptr, hInstance, nullptr);
 
-    // 각종 생성하는 코드를 여기에 추가합니다.
     // Renderer Class를 생성합니다.
     URenderer renderer;
-
-    // D3D11 생성하는 함수를 호출합니다.
     renderer.Create(hWnd);
-
-    // 렌더러 생성 직후에 쉐이더를 생성하는 함수를 호출합니다.
     renderer.CreateShader();
     renderer.CreateConstantBuffer();
-    renderer.CreateTextrues();
 
-    // ImGui를 생성합니다.
+    // ImGui를 생성
     IMGUI_CHECKVERSION();
     ImGui::CreateContext();
     ImGuiIO& io = ImGui::GetIO();
@@ -244,40 +237,23 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
     UINT numVerticesSphere = sizeof(sphere_vertices) / sizeof(FVertexSimple);
     ID3D11Buffer* vertexBufferSphere = renderer.CreateVertexBuffer(sphere_vertices, sizeof(sphere_vertices));
 
-    bool bIsExit = false;
-
-    // FPS 제한을 위한 설정
-    const int targetFPS = 60;
-    const double targetFrameTime = 1000.0 / targetFPS; // 한 프레임의 목표 시간 (밀리초 단위)
+	// 게임 매니저 초기화
+	UGameManager::Instance().Initialize(vertexBufferSphere, numVerticesSphere);
 
     // 타이머 초기화
     UTimeManager::Instance().Initialize();
-    LARGE_INTEGER frequency;
-    QueryPerformanceFrequency(&frequency);
 
-    LARGE_INTEGER startTime, endTime;
-    double elapsedTime = 0.0;
+    bool bIsExit = false;
 
-    // 플레이어 생성
-    FVector playerPosition = { 0.0f,0.0f,0.0f };
-    FVector playerRotation = { 0.0f, 0.0f, 0.0f };
-    FVector playerScale = { 0.25f, 0.25f, 0.25f };
 
-    UPlayer* player= new UPlayer(playerPosition, playerRotation, playerScale);
-    player->Texture = renderer.Textures["Player"];
-
-    // Main Loop (Quit Message가 들어오기 전까지 아래 Loop를 무한히 실행하게 됨)
     while (bIsExit == false)
     {
         MSG msg;
 
-        // 처리할 메시지가 더 이상 없을때 까지 수행
         while (PeekMessage(&msg, nullptr, 0, 0, PM_REMOVE))
         {
-            // 키 입력 메시지를 번역
             TranslateMessage(&msg);
 
-            // 메시지를 적절한 윈도우 프로시저에 전달, 메시지가 위에서 등록한 WndProc 으로 전달됨
             DispatchMessage(&msg);
 
             if (msg.message == WM_QUIT)
@@ -289,57 +265,21 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
 
         ////////////////////////////////////////////
         // 매번 실행되는 코드를 여기에 추가합니다.
-        UTimeManager::Instance().Update();
-        UInputManager::Instance().Update();
+        
+        UGameManager::Instance().Update();
 
-        // 준비 작업
-        renderer.Prepare();
-        renderer.PrepareShader();
+		UGameManager::Instance().BeginRender(&renderer);
 
-        player->Update(UTimeManager::Instance().GetDeltaTime());
-        player->CalculateWorldMatrix();
-        player->Render(&renderer, vertexBufferSphere, numVerticesSphere);
-
-        // 모든 공 
-        // 렌더링
-        //for (int i = 0; i < CurrentBallCount; i++)
-        //{
-        //    if (PrimitiveList[i])
-        //    {
-        //        UBall* ball = static_cast<UBall*>(PrimitiveList[i]);
-
-        //        // 각 공의 위치와 크기로 오프셋과 스케일 설정
-        //        float scale = ball->Radius;
-        //        renderer.UpdateConstant(ball->Location, scale);
-        //        renderer.UpdateTexture(nullptr);
-        //        renderer.RenderPrimitive(vertexBufferSphere, numVerticesSphere);
-        //    }
-        //}
+		UGameManager::Instance().Render(&renderer);
 
         ImGui_ImplDX11_NewFrame();
         ImGui_ImplWin32_NewFrame();
         ImGui::NewFrame();
 
-        // 이후 ImGui UI 컨트롤 추가는 ImGui::NewFrame()과 ImGui::Render() 사이인 여기에 위치합니다.
         ImGui::Begin("Jungle Property Window");
         ////////////////////////////////////
 
         ImGui::Text("Hello Jungle World!");
-        ImGui::Separator();
-
-
-        ImGui::Separator();
-
-        // 공 개수 입력창
-        ImGui::InputInt("Number of Balls", &TargetBallCount);
-        if (TargetBallCount < 1) TargetBallCount = 1;
-
-        // 공 개수 적용
-        /*if (TargetBallCount != CurrentBallCount)
-        {
-            SetBallCount(TargetBallCount);
-        }*/
-        ImGui::Separator();
 
         ////////////////////////////////////
         ImGui::End();
@@ -347,8 +287,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
         ImGui::Render();
         ImGui_ImplDX11_RenderDrawData(ImGui::GetDrawData());
 
-        // 다 그렸으면 버퍼를 교환
-        renderer.SwapBuffer();
+		UGameManager::Instance().EndRender(&renderer);
         ////////////////////////////////////////////
     }
 
@@ -357,14 +296,10 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
     ImGui_ImplWin32_Shutdown();
     ImGui::DestroyContext();
 
-    CleanupBalls();
-
     // D3D11 소멸 시키는 함수를 호출합니다.
     renderer.ReleaseVertexBuffer(vertexBufferSphere);
-
     renderer.ReleaseConstantBuffer();
     renderer.ReleaseShader();
-    renderer.ReleaseTextures();
     renderer.Release();
 
     return 0;

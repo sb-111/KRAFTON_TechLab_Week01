@@ -304,7 +304,7 @@ void URenderer::ReleaseConstantBuffer()
 }
 
 void URenderer::UpdateConstant(FVector Offset, float Scale)
-{
+{ 
     if (ConstantBuffer)
     {
         D3D11_MAPPED_SUBRESOURCE constantbufferMSR;
