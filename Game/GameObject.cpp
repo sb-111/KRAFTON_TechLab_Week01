@@ -28,8 +28,12 @@ void UGameObject::Render(URenderer* renderer, ID3D11Buffer* vertexBuffer, UINT n
 void UGameObject::CalculateWorldMatrix()
 {
 	DirectX::XMMATRIX matScale = DirectX::XMMatrixScaling(Scale.x, Scale.y, Scale.z);
-	DirectX::XMMATRIX matRotation = DirectX::XMMatrixRotationRollPitchYaw(Rotation.x, Rotation.y, Rotation.z);
-	DirectX::XMMATRIX matTranslation = DirectX::XMMatrixTranslation(Location.x, Location.y, Location.z);
+    DirectX::XMMATRIX matRotation = DirectX::XMMatrixRotationRollPitchYaw(
+        DirectX::XMConvertToRadians(Rotation.x),
+        DirectX::XMConvertToRadians(Rotation.y),
+        DirectX::XMConvertToRadians(Rotation.z)
+    ); 
+    DirectX::XMMATRIX matTranslation = DirectX::XMMatrixTranslation(Location.x, Location.y, Location.z);
 
 	WorldMatrix = matScale * matRotation * matTranslation;
 }

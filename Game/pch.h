@@ -42,6 +42,21 @@ struct FVector
 {
     float x, y, z;
     FVector(float _x = 0, float _y = 0, float _z = 0) : x(_x), y(_y), z(_z) {}
+
+    FVector operator*(float scalar) const
+    {
+        return FVector(x * scalar, y * scalar, z * scalar);
+    }
+
+    FVector operator+(const FVector& other) const
+    {
+        return FVector(x + other.x, y + other.y, z + other.z);
+    }
+
+    static FVector Lerp(const FVector& start, const FVector& end, float alpha)
+    {
+        return start * (1.0f - alpha) + end * alpha;
+    }
 };
 
 // 화면 경계

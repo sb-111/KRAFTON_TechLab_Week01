@@ -2,7 +2,7 @@
 #include "GameObject.h"
 class UPlayer : public UGameObject {
 private:
-	float Speed = 5.0f;
+	float Speed = 1.0f;
 
 public:
 	UPlayer(FVector location, FVector rotation, FVector scale = { 1.0f, 1.0f, 1.0f }, FVector velocity = {0.0f,0.0f,0.0f})
