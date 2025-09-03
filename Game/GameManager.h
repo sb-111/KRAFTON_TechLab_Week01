@@ -62,6 +62,7 @@ public:
     void RemoveDeadObjects();
     void ClearAllObjects();
     void CheckBoundaries();
+    bool IsOutOfWorld(UGameObject* obj) const;
 
     // 충돌 처리
     void CheckCollisions();
