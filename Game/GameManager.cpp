@@ -11,9 +11,9 @@
 #include "UBeeMisileProjectile.h"
 #include "UBabyBugProjectile.h"
 #include "UBeanBugProjectile.h"
+#include "BackGround.h"
 #include <ctime>
 #include <cmath>
-#include "BackGround.h"
 
 UGameManager::UGameManager()
     : CurrentState(EGameState::MAIN)
@@ -51,7 +51,7 @@ void UGameManager::Initialize(ID3D11Buffer* vertexBuffer, UINT vertexCount, URen
 void UGameManager::StartGame()
 {
 	UObjectManager::Instance().Cleanup();
-	UObjectManager::Instance().Initialize(100, 50, 100);
+	UObjectManager::Instance().Initialize(500, 50, 100);
 
     // 플레이어 생성
 	UObjectManager::Instance().SpawnPlayer();
@@ -298,9 +298,9 @@ void UGameManager::SpawnProjectile(EItemType type, UGameObject* owner)
 void UGameManager::CheckCollisions()
 {
 	UPlayer* player = UObjectManager::Instance().GetPlayer();
-	const auto& enemies = UObjectManager::Instance().GetEnemies();
-	const auto& items = UObjectManager::Instance().GetItems();
-	const auto& projectiles = UObjectManager::Instance().GetProjectiles();
+	const auto& enemies = UObjectManager::Instance().GetActiveEnemies();
+	const auto& items = UObjectManager::Instance().GetActiveItems();
+	const auto& projectiles = UObjectManager::Instance().GetActiveProjectiles();
 	if (!player || !player->bIsAlive) return;
 
     // 플레이어 - 적

@@ -26,6 +26,7 @@
 
 #include <map>
 #include <string>
+#include <cmath>
 
 
 // 1. Define the triangle vertices
@@ -68,3 +69,12 @@ const float LEFT_BORDER = -1.0f;
 const float RIGHT_BORDER = 1.0f;
 const float TOP_BORDER = 1.0f;
 const float BOTTOM_BORDER = -1.0f;
+
+// 정적 헬퍼 함수
+static inline FVector NormalizeSafe(const FVector& v, float eps = 1e-6f)
+{
+    const float len2 = v.x * v.x + v.y * v.y + v.z * v.z;
+    if (len2 < eps) return FVector{ 0,0,0 };
+    const float inv = 1.0f / std::sqrt(len2);
+    return FVector{ v.x * inv, v.y * inv, v.z * inv };
+}
