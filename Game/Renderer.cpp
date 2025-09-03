@@ -182,14 +182,6 @@ void URenderer::CreateShader()
 
     vertexshaderCSO->Release();
     pixelshaderCSO->Release();
-
-    DirectX::TexMetadata md;
-    DirectX::ScratchImage img;
-    HRESULT hr = DirectX::LoadFromWICFile(L"Player.png", DirectX::WIC_FLAGS_NONE, &md, img);
-    if (SUCCEEDED(hr))
-    {
-        DirectX::CreateShaderResourceView(Device, img.GetImages(), img.GetImageCount(), md, &TestTextureView);
-    }
 }
 
 void URenderer::ReleaseShader()
@@ -210,12 +202,6 @@ void URenderer::ReleaseShader()
     {
         SimpleVertexShader->Release();
         SimpleVertexShader = nullptr;
-    }
-
-    if (TestTextureView)
-    {
-        TestTextureView->Release();
-        TestTextureView = nullptr;
     }
 }
 
@@ -244,7 +230,7 @@ void URenderer::PrepareShader()
         DeviceContext->VSSetConstantBuffers(0, 1, &ConstantBuffer);
     }
 
-    // 픽셀 셰이더에 텍스처와 샘플러를 설정합니다.
+    // 픽셀 셰이더에 샘플러를 설정합니다.
     if (SamplerState)
     {
         DeviceContext->PSSetSamplers(0, 1, &SamplerState);
@@ -348,14 +334,58 @@ void URenderer::UpdateConstant(DirectX::XMMATRIX WorldMatrix)
     }
 }
 
+void URenderer::CreateTextrues()
+{
+    ID3D11ShaderResourceView* playerTexture = nullptr;
+    ID3D11ShaderResourceView* enemyTexture = nullptr;
+
+    HRESULT hr = CreateTextureFromFile(Device, L"Player.png", &playerTexture);
+    if (SUCCEEDED(hr))
+    {
+        Textures["Player"] = playerTexture;
+    }
+
+    hr = CreateTextureFromFile(Device, L"Enemy.png", &enemyTexture);
+    if (SUCCEEDED(hr))
+    {
+        Textures["Enemy"] = enemyTexture;
+    }
+}
+
+HRESULT URenderer::CreateTextureFromFile(ID3D11Device* device, const std::wstring& filePath, ID3D11ShaderResourceView** ppSRV)
+{
+    DirectX::TexMetadata md;
+    DirectX::ScratchImage img;
+
+    HRESULT hr = DirectX::LoadFromWICFile(filePath.c_str(), DirectX::WIC_FLAGS_NONE, &md, img);
+    if (FAILED(hr))
+    {
+        return hr;
+    }
+
+    hr = DirectX::CreateShaderResourceView(device, img.GetImages(), img.GetImageCount(), md, ppSRV);
+
+    return hr;
+}
+
+void URenderer::ReleaseTextures()
+{
+    for (auto texture : Textures)
+    {
+        if(texture.second)
+        {
+            texture.second->Release();
+            texture.second = nullptr;
+        }
+    }
+
+    Textures.clear();
+}
+
 void URenderer::UpdateTexture(ID3D11ShaderResourceView* Texture)
 {
     if (Texture)
     {
         DeviceContext->PSSetShaderResources(0, 1, &Texture);
-    }
-    else if (TestTextureView)
-    {
-        DeviceContext->PSSetShaderResources(0, 1, &TestTextureView);
     }
 }

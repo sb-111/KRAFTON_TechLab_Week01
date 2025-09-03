@@ -232,6 +232,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
     // 렌더러 생성 직후에 쉐이더를 생성하는 함수를 호출합니다.
     renderer.CreateShader();
     renderer.CreateConstantBuffer();
+    renderer.CreateTextrues();
 
     // ImGui를 생성합니다.
     IMGUI_CHECKVERSION();
@@ -260,9 +261,10 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
     // 플레이어 생성
     FVector playerPosition = { 0.0f,0.0f,0.0f };
     FVector playerRotation = { 0.0f, 0.0f, 0.0f };
-    FVector playerScale = { 0.05f, 0.05f, 0.05f };
+    FVector playerScale = { 0.25f, 0.25f, 0.25f };
 
     UPlayer* player= new UPlayer(playerPosition, playerRotation, playerScale);
+    player->Texture = renderer.Textures["Player"];
 
     // Main Loop (Quit Message가 들어오기 전까지 아래 Loop를 무한히 실행하게 됨)
     while (bIsExit == false)
@@ -362,6 +364,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
 
     renderer.ReleaseConstantBuffer();
     renderer.ReleaseShader();
+    renderer.ReleaseTextures();
     renderer.Release();
 
     return 0;

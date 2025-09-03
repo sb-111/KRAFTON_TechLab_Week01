@@ -24,6 +24,10 @@
 #include "ImGui/imgui_impl_dx11.h"
 #include "imGui/imgui_impl_win32.h"
 
+#include <map>
+#include <string>
+
+
 // 1. Define the triangle vertices
 struct FVertexSimple
 {
