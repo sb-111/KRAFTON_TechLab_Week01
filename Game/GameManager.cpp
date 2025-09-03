@@ -355,13 +355,13 @@ void UGameManager::SpawnItem()
     Items.push_back(newItem);
 }
 
-void UGameManager::SpawnProjectile(EItemType type, FVector position, FVector velocity, UGameObject* owner)
+void UGameManager::SpawnProjectile(EItemType type, UGameObject* owner)
 {
     UProjectile* newProjectile;
 
-    newProjectile = new UBeeMisileProjectile(
-        EProjectileType::BeeMisileProjectile,
-		position, { 0.0f,0.0f,0.0f }, { 0.08f, 0.2f, 0.01f }, velocity
+    newProjectile = new UBeanBugProjectile(
+        EProjectileType::BeanBugProjectile,
+		owner->Location, { 0.0f,0.0f,0.0f }, { 0.1f, 0.1f, 0.1f }, owner->Velocity
     );
 
     /*switch (type)
@@ -451,7 +451,7 @@ void UGameManager::HandlePlayerEnemyCollision(UPlayer* player, UEnemy* enemy)
 void UGameManager::HandlePlayerItemCollision(UPlayer* player, UItem* item)
 {
 	if (!player || !item) return;
-    SpawnProjectile(item->GetItemType(), player->Location, { 0.0f, 0.2f,0.0f }, player);
+    SpawnProjectile(item->GetItemType(), player);
 	player->OnCollision(item);
 	item->OnCollision(player);
 }
@@ -528,21 +528,15 @@ void UGameManager::CheckBoundaries()
         }
     }
 
-    // 화면 밖 아이템 제거
-    /*for (auto item : Items)
-    {
-        if (item && item->Location.y < WORLD_BOTTOM - 0.1f)
-        {
-            item->bIsAlive = false;
-        }
-    }*/
-
     // 화면 밖 투사체 제거
     for (auto projectile : Projectiles)
     {
         if (projectile && IsOutOfWorld(projectile))
         {
-            projectile->bIsAlive = false;
+            if (!projectile->GetShouldBounce())
+            {
+                projectile->bIsAlive = false;
+            }
         }
     }
 

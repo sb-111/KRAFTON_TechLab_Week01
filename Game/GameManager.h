@@ -56,7 +56,7 @@ public:
     // 오브젝트 생성
     void SpawnEnemy();
     void SpawnItem();
-    void SpawnProjectile(EItemType type, FVector position, FVector velocity, UGameObject* owner);
+    void SpawnProjectile(EItemType type, UGameObject* owner);
 
     // 오브젝트 관리
     void RemoveDeadObjects();

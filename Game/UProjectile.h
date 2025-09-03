@@ -24,4 +24,5 @@ public:
 	virtual void Update(float deltaTime) = 0;
 	virtual void OnCollision(UGameObject* other) = 0;
 	virtual void HandleWallBounce() {}
+	bool GetShouldBounce() { return bShouldBounce; }
 };
