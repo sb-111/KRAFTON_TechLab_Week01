@@ -39,8 +39,6 @@ public:
 	void RenderAllObjects(URenderer* renderer, ID3D11Buffer* sphereBuffer, UINT sphereVertCount);
 	void CheckBoundaries();
 
-	void DebugDrawInfo();
-
 private:
 	UObjectManager() = default;
 	~UObjectManager() = default;

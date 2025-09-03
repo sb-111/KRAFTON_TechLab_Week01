@@ -50,7 +50,8 @@ void UGameManager::Initialize(ID3D11Buffer* vertexBuffer, UINT vertexCount, URen
 
 void UGameManager::StartGame()
 {
-    //ClearAllObjects();
+	UObjectManager::Instance().Cleanup();
+	UObjectManager::Instance().Initialize(100, 50, 100);
 
     // 플레이어 생성
 	UObjectManager::Instance().SpawnPlayer();
@@ -249,6 +250,7 @@ void UGameManager::SpawnItem()
     FVector itemPosition = { x, y, 0.0f };
 
     int uItemType = SelectItemType();
+    //int uItemType = 1;
     EItemType itemType = static_cast<EItemType>(uItemType);
 
     UItem* newItem = UObjectManager::Instance().SpawnItem(itemType, itemPosition);
@@ -259,10 +261,17 @@ void UGameManager::SpawnItem()
     }
 }
 
-constexpr double PI = 3.14159265358979323846;
-
 void UGameManager::SpawnProjectile(EItemType type, UGameObject* owner)
 {
+	if (type == EItemType::BabyBug)
+	{
+		SpawnBabyBugProjectiles(owner);
+		return;
+	}
+
+    // 아이템 타입을 투사체 타입으로 변환
+    EProjectileType projectileType;
+    switch (type)
     {
     case EItemType::FlowerShield:
         projectileType = EProjectileType::FlowerShieldProjectile;
@@ -270,46 +279,19 @@ void UGameManager::SpawnProjectile(EItemType type, UGameObject* owner)
     case EItemType::BeeMisile:
         projectileType = EProjectileType::BeeMisileProjectile;
         break;
-    case EItemType::BabyBug:
-        projectileType = EProjectileType::BabyBugProjectile;
-        constexpr int NumProjectiles = 50;
-        constexpr float AngleStep = 15.0f; // degrees
-        constexpr float DelayStepSeconds = 0.1f;
-        constexpr float Speed = 0.5f;
-
-        float tmp = 0.1f;
-        for (int i = 0; i < NumProjectiles; ++i) {
-            float angleDegrees = i * AngleStep;
-            float angleRadians = angleDegrees * (PI / 180.0f);
-
-            FVector direction = {
-                std::cos(angleRadians),
-                std::sin(angleRadians),
-                0.0f
-            };
-
-            FVector velocity = {
-                direction.x * Speed,
-                direction.y * Speed,
-                direction.z * Speed
-            };
-
-            UProjectile* newProjectile = new UBabyBugProjectile(
-                projectileType,
-                owner,
-                owner->Location,
-                { 0.0f,0.0f,0.0f }, { 0.02f, 0.02f, 0.02f },
-                velocity,
-                tmp * i
-            );
-            Projectiles.push_back(newProjectile);
-        }
-        break;
     case EItemType::BeanBug:
         projectileType = EProjectileType::BeanBugProjectile;
         break;
     default:
         return; // 잘못된 타입
+    }
+
+    UProjectile* newProjectile = UObjectManager::Instance().SpawnProjectile(projectileType, owner);
+    if (newProjectile)
+    {
+        // 투사체별로 텍스처 설정
+        std::string textureKey = ProjectileTypeToString(projectileType);
+        newProjectile->Texture = Renderer->Textures[textureKey];
     }
 }
 
@@ -373,7 +355,7 @@ void UGameManager::HandlePlayerEnemyCollision(UPlayer* player, UEnemy* enemy)
 	enemy->OnCollision(player);
 
 	// 게임 오버
-    //GameOver();
+    GameOver();
 }
 
 void UGameManager::HandlePlayerItemCollision(UPlayer* player, UItem* item)
@@ -467,5 +449,61 @@ std::string UGameManager::ProjectileTypeToString(EProjectileType type) const
     case EProjectileType::BeanBugProjectile: 
         return "BeanBugProjectile";
     default: return "Unknown";
+    }
+}
+
+void UGameManager::SpawnBabyBugProjectiles(UGameObject* owner)
+{
+    constexpr int NumProjectiles = 20;
+    constexpr float AngleStep = 15.0f; // degrees (360/12 = 30도씩 균등 분배)
+    constexpr float Speed = 0.5f;
+    constexpr float PI = 3.14159265359f;
+
+    for (int i = 0; i < NumProjectiles; ++i)
+    {
+        float angleDegrees = i * AngleStep;
+        float angleRadians = angleDegrees * (PI / 180.0f);
+
+        FVector direction = {
+            std::cos(angleRadians),
+            std::sin(angleRadians),
+            0.0f
+        };
+
+        FVector velocity = {
+            direction.x * Speed,
+            direction.y * Speed,
+            0.0f  // z는 0으로 유지
+        };
+
+        UProjectile* newProjectile = UObjectManager::Instance().SpawnProjectile(EProjectileType::BabyBugProjectile, owner);
+		newProjectile->Location = owner->Location;
+		newProjectile->Velocity = velocity;
+		newProjectile->Scale = { 0.03f, 0.03f, 0.03f };
+		static_cast<UBabyBugProjectile*>(newProjectile)->SetOwner(owner);
+		static_cast<UBabyBugProjectile*>(newProjectile)->SetDepartTime(0.1f * i);
+
+        float targetZRotationRad = atan2f(-newProjectile->Velocity.x, newProjectile->Velocity.y);
+        float targetZRotationDeg = DirectX::XMConvertToDegrees(targetZRotationRad);
+
+        float currentAngle = newProjectile->Rotation.z;
+        float deltaAngle = targetZRotationDeg - currentAngle;
+
+        if (deltaAngle > 180.0f)
+        {
+            deltaAngle -= 360.0f;
+        }
+        else if (deltaAngle < -180.0f)
+        {
+            deltaAngle += 360.0f;
+        }
+
+        newProjectile->Rotation.z += deltaAngle;
+
+        if (newProjectile)
+        {
+            std::string textureKey = ProjectileTypeToString(EProjectileType::BabyBugProjectile);
+            newProjectile->Texture = Renderer->Textures[textureKey];
+        }
     }
 }

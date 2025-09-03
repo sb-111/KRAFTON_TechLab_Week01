@@ -1,5 +1,6 @@
 #include "UBabyBugProjectile.h"
 #include "TimeManager.h"
+#include "UEnemy.h"
 
 void UBabyBugProjectile::Update(float deltaTime)
 {
@@ -20,6 +21,10 @@ void UBabyBugProjectile::Update(float deltaTime)
 
 void UBabyBugProjectile::OnCollision(UGameObject* other)
 {
+	if (typeid(*other) == typeid(UEnemy))
+	{
+		other->bIsAlive = false;
+	}
 }
 
 void UBabyBugProjectile::Render(URenderer* renderer, ID3D11Buffer* vertexBuffer, UINT numVertices)

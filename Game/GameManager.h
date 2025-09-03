@@ -58,10 +58,6 @@ public:
     void SpawnItem();
     void SpawnProjectile(EItemType type, UGameObject* owner);
 
-    // 坷宏璃飘 包府
-    void RemoveDeadObjects();
-    //void ClearAllObjects();
-    void CheckBoundaries();
     bool IsOutOfWorld(UGameObject* obj) const;
 
     // 面倒 贸府
@@ -80,7 +76,7 @@ public:
     EGameState GetState() const { return CurrentState; }
     int GetScore() const { return Score; }
     int GetLevel() const { return Level; }
-    //UPlayer* GetPlayer() { return Player; }
+
 
     // 利 菩畔 积己
     void CreateEnemyWave(int waveType);
@@ -94,6 +90,9 @@ public:
 
 	std::string ItemTypeToString(EItemType itemType) const;
     std::string ProjectileTypeToString(EProjectileType type) const;
+
+private:
+    void SpawnBabyBugProjectiles(UGameObject* owner);
 
 private:
     UGameManager();

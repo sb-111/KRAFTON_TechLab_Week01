@@ -22,6 +22,7 @@ public:
 
 
 	virtual ~UGameObject() {}
+	virtual void BeginPlay() {};
 	virtual bool CheckCollision(UGameObject* other);
 	virtual void OnCollision(UGameObject* other) = 0;
 	virtual void Update(float deltaTime) = 0;

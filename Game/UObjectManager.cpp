@@ -48,19 +48,6 @@ void UObjectManager::Cleanup()
 	EnemiesPool.clear();
 	ItemsPool.clear();
 	ProjectilesPool.clear();
-
-	/*if (Player) {
-		Player->bIsAlive = false;
-		Player.reset();
-	}
-
-	for (auto& e : EnemiesPool) {
-		e->bIsAlive = false;
-	}
-
-	for (auto& it : ItemsPool) {
-		it->bIsAlive = false;
-	}*/
 }
 
 void UObjectManager::SpawnPlayer()
@@ -71,6 +58,7 @@ void UObjectManager::SpawnPlayer()
 
 	Player = std::make_unique<UPlayer>(playerPosition, playerRotation, playerScale);
 	Player->bIsAlive = true;
+	Player->BeginPlay();
 }
 
 static inline FVector NormalizeSafe(const FVector& v, float eps = 1e-6f)
@@ -99,6 +87,25 @@ UEnemy* UObjectManager::SpawnEnemy(const FVector& position, float speedMultiplie
 	enemy->Scale = { 0.05f, 0.05f, 0.05f };
 	enemy->bIsAlive = true;
 
+	float targetZRotationRad = atan2f(-enemy->Velocity.x, enemy->Velocity.y);
+	float targetZRotationDeg = DirectX::XMConvertToDegrees(targetZRotationRad);
+
+	float currentAngle = enemy->Rotation.z;
+	float deltaAngle = targetZRotationDeg - currentAngle;
+
+	if (deltaAngle > 180.0f)
+	{
+		deltaAngle -= 360.0f;
+	}
+	else if (deltaAngle < -180.0f)
+	{
+		deltaAngle += 360.0f;
+	}
+
+	enemy->Rotation.z += deltaAngle;
+
+	enemy->BeginPlay();
+
 	return enemy;
 }
 
@@ -116,6 +123,8 @@ UItem* UObjectManager::SpawnItem(EItemType itemType, const FVector& position)
 	item->Location = position;
 	item->Scale = { 0.06f, 0.06f, 0.06f };
 	item->bIsAlive = true;
+
+	item->BeginPlay();
 
 	return item;
 }
@@ -165,7 +174,7 @@ UProjectile* UObjectManager::SpawnProjectile(EProjectileType type, UGameObject* 
 		}
 			break;
 		case EProjectileType::BeeMisileProjectile:
-			projectile->Scale = { 0.1f, 0.3f, 0.1f };
+			projectile->Scale = { 0.2f, 0.2f, 0.3f };
 			projectile->Velocity = { 0.0f, 0.2f, 0.0f };
 			break;
 		case EProjectileType::BabyBugProjectile:
@@ -176,6 +185,8 @@ UProjectile* UObjectManager::SpawnProjectile(EProjectileType type, UGameObject* 
 			break;
 		}
 	}
+
+	projectile->BeginPlay();
 
 	return projectile;
 }

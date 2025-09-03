@@ -13,7 +13,7 @@ bool UGameObject::CheckCollision(UGameObject* other)
     float distance = static_cast<float>(sqrt(dx * dx + dy * dy + dz * dz));
 
     // 반지름의 합과 비교
-    float radiusSum = (this->Scale.x + other->Scale.x) / 2;
+    float radiusSum = (this->Scale.x + other->Scale.x);
 
     return distance < radiusSum;
 }

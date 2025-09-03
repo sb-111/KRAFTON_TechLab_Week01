@@ -81,9 +81,6 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
     // 타이머 초기화
     UTimeManager::Instance().Initialize();
 
-	// 오브젝트 매니저 초기화
-	UObjectManager::Instance().Initialize(100, 50, 50);
-
     bool bIsExit = false;
 
     while (bIsExit == false)
