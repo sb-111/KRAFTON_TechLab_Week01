@@ -333,8 +333,8 @@ void UGameManager::SpawnItem()
 
 	FVector itemPosition = { x, y, 0.0f };
     FVector itemRotation = { 0.0f, 0.0f, 0.0f };
-    FVector itemVelocity = { 0.0f, -0.02f, 0.0f };
-    FVector itemScale = { 0.025f, 0.025f, 0.025f };
+    FVector itemVelocity = { 0.5f, -0.5f, 0.0f };   // 얘도 랜덤
+    FVector itemScale = { 0.04f, 0.04f, 0.04f };
 
     int itemType = SelectItemType();
 	UItem* newItem = new UItem(static_cast<EItemType>(itemType), itemPosition, itemRotation, itemVelocity, itemScale);
@@ -510,18 +510,18 @@ void UGameManager::CheckBoundaries()
     }
 
     // 화면 밖 아이템 제거
-    for (auto item : Items)
+    /*for (auto item : Items)
     {
         if (item && item->Location.y < WORLD_BOTTOM - 0.1f)
         {
             item->bIsAlive = false;
         }
-    }
+    }*/
 
     // 화면 밖 투사체 제거
     for (auto projectile : Projectiles)
     {
-        if (projectile && projectile->Location.y < WORLD_BOTTOM - 0.1f)
+        if (projectile && projectile->Location.y - projectile->Scale.y < WORLD_BOTTOM)
         {
             projectile->bIsAlive = false;
         }
