@@ -186,10 +186,10 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
     switch (message)
     {
     case WM_KEYDOWN:
-        UInputManager::Instance().SetKeyState(wParam, true);
+        UInputManager::Instance().SetKeyState(static_cast<int>(wParam), true);
         break;
     case WM_KEYUP:
-        UInputManager::Instance().SetKeyState(wParam, false);
+        UInputManager::Instance().SetKeyState(static_cast<int>(wParam), false);
         break;
     case WM_DESTROY:
         // Signal that the app should quit
@@ -221,7 +221,6 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
         CW_USEDEFAULT, CW_USEDEFAULT, 1024, 1024,
         nullptr, nullptr, hInstance, nullptr);
 
-    // 각종 생성하는 코드를 여기에 추가합니다.
     // Renderer Class를 생성합니다.
     URenderer renderer;
     renderer.Create(hWnd);

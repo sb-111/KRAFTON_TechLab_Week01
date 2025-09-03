@@ -135,6 +135,7 @@
     <ClCompile Include="ImGui\imgui_tables.cpp" />
     <ClCompile Include="ImGui\imgui_widgets.cpp" />
     <ClCompile Include="main.cpp" />
+    <ClCompile Include="UEnemy.cpp" />
     <ClCompile Include="UItem.cpp" />
     <ClCompile Include="UPlayer.cpp" />
     <ClCompile Include="Renderer.cpp" />

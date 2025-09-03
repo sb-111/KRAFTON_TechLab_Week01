@@ -1,11 +1,11 @@
 #include "GameManager.h"
 #include "InputManager.h"
 #include "TimeManager.h"
+#include "Renderer.h"
 #include "GameObject.h"
 #include "UPlayer.h"
-#include "Renderer.h"
-//#include "Enemy.h"
-//#include "Item.h"
+#include "UEnemy.h"
+#include "UItem.h"
 //#include "Projectile.h"
 #include <ctime>
 #include <cmath>
@@ -16,8 +16,14 @@ UGameManager::UGameManager()
     , Player(nullptr)
     , Score(0)
     , Level(1)
-    , BaseEnemySpawnRate(2000.0f)
-    , CurrentEnemySpawnRate(2000.0f)
+    , GameTime(0.0f)
+    , LevelTimer(0.0f)
+    , EnemySpawnTimer(0.0f)
+    , ItemSpawnTimer(0.0f)
+    , NextEnemySpawn(2.0f)
+    , NextItemSpawn(10.0f)
+    , BaseEnemySpawnRate(2.0f)
+    , CurrentEnemySpawnRate(2.0f)
     , EnemySpeedMultiplier(1.0f)
     , MaxEnemiesPerLevel(20)
     , EnemiesSpawnedThisLevel(0)
@@ -37,9 +43,6 @@ void UGameManager::Initialize(ID3D11Buffer* sphereBuffer, UINT sphereVertCount)
 
     // 랜덤 시드 설정
     RandomGen.seed(static_cast<unsigned int>(time(nullptr)));
-
-    // 타이머 설정
-    SetupTimers();
 }
 
 void UGameManager::Cleanup()
@@ -67,22 +70,12 @@ void UGameManager::StartGame()
     CurrentEnemySpawnRate = BaseEnemySpawnRate;
     EnemySpeedMultiplier = 1.0f;
 
-    //// 타이머 시작
-    //TIME->StartTimer("EnemySpawn");
-    //TIME->StartTimer("ItemSpawn");
-    //TIME->StartTimer("LevelCheck");
-
     CurrentState = EGameState::PLAYING;
 }
 
 void UGameManager::GameOver()
 {
     CurrentState = EGameState::GAME_OVER;
-
-    // 타이머들 정지
-    //TIME->StopTimer("EnemySpawn");
-    //TIME->StopTimer("ItemSpawn");
-    //TIME->StopTimer("LevelCheck");
 }
 
 void UGameManager::Update()
@@ -115,7 +108,30 @@ void UGameManager::UpdateGameplay()
         return;
     }
 
-    float deltaTime = UTimeManager::Instance().GetDeltaTime();
+    float deltaTime = static_cast<float>(UTimeManager::Instance().GetDeltaTime());
+
+    GameTime += deltaTime;
+    LevelTimer += deltaTime;
+
+    // 스폰 타이머 업데이트
+    EnemySpawnTimer += deltaTime;
+    ItemSpawnTimer += deltaTime;
+
+    // 적 스폰
+    if (EnemySpawnTimer >= NextEnemySpawn && EnemiesSpawnedThisLevel < MaxEnemiesPerLevel)
+    {
+        SpawnEnemy();
+        EnemySpawnTimer = 0.0f;
+        NextEnemySpawn = CurrentEnemySpawnRate * (0.8f + RandomFloat(RandomGen) * 0.4f);
+    }
+
+    // 아이템 스폰
+    if (ItemSpawnTimer >= NextItemSpawn)
+    {
+        SpawnItem();
+        ItemSpawnTimer = 0.0f;
+        NextItemSpawn = 8.0f + RandomFloat(RandomGen) * 4.0f;
+    }
 
     // 플레이어 업데이트
     if (Player)
@@ -124,22 +140,24 @@ void UGameManager::UpdateGameplay()
     }
 
     // 적 업데이트
-    //for (auto enemy : Enemies)
-    //{
-    //    if (enemy && enemy->bIsAlive)
-    //    {
-    //        enemy->Update(deltaTime);
-    //    }
-    //}
+    for (auto enemy : Enemies)
+    {
+        if (enemy && enemy->bIsAlive)
+        {
+            enemy->Update(deltaTime);
+            enemy->CalculateWorldMatrix();
+        }
+    }
 
     // 아이템 업데이트
-    //for (auto item : Items)
-    //{
-    //    if (item && item->bIsAlive)
-    //    {
-    //        item->Update(deltaTime);
-    //    }
-    //}
+    for (auto item : Items)
+    {
+        if (item && item->bIsAlive)
+        {
+            item->Update(deltaTime);
+			item->CalculateWorldMatrix();
+        }
+    }
 
     // 투사체 업데이트
     //for (auto projectile : Projectiles)
@@ -147,15 +165,6 @@ void UGameManager::UpdateGameplay()
     //    if (projectile && projectile->bIsAlive)
     //    {
     //        projectile->Update(deltaTime);
-    //    }
-    //}
-
-    // 효과 업데이트
-    //for (auto effect : Effects)
-    //{
-    //    if (effect && effect->bIsAlive)
-    //    {
-    //        effect->Update(deltaTime);
     //    }
     //}
 
@@ -167,6 +176,9 @@ void UGameManager::UpdateGameplay()
 
     // 죽은 오브젝트 제거
     RemoveDeadObjects();
+
+    // 레벨 완료 체크
+    CheckLevelCompletion();
 }
 
 void UGameManager::UpdateMain()
@@ -189,7 +201,6 @@ void UGameManager::Render(URenderer* renderer)
     if (CurrentState == EGameState::PLAYING)
     {
         RenderGameObjects(renderer);
-        //RenderEffects(renderer);
     }
 }
 
@@ -202,22 +213,22 @@ void UGameManager::RenderGameObjects(URenderer* renderer)
     }
 
     // 적 렌더링
-    //for (auto enemy : Enemies)
-    //{
-    //    if (enemy && enemy->bIsAlive)
-    //    {
-    //        enemy->Render(renderer, SphereVertexBuffer, SphereVertexCount);
-    //    }
-    //}
+    for (auto enemy : Enemies)
+    {
+        if (enemy && enemy->bIsAlive)
+        {
+            enemy->Render(renderer, SphereVertexBuffer, SphereVertexCount);
+        }
+    }
 
-    //// 아이템 렌더링
-    //for (auto item : Items)
-    //{
-    //    if (item && item->bIsAlive)
-    //    {
-    //        item->Render(renderer, SphereVertexBuffer, SphereVertexCount);
-    //    }
-    //}
+    // 아이템 렌더링
+    for (auto item : Items)
+    {
+        if (item && item->bIsAlive)
+        {
+            item->Render(renderer, SphereVertexBuffer, SphereVertexCount);
+        }
+    }
 
     //// 투사체 렌더링
     //for (auto projectile : Projectiles)
@@ -270,15 +281,21 @@ void UGameManager::HandleGameplayInput()
     bool up = input.IsKeyPressed(VK_UP) || input.IsKeyPressed('W');
     bool down = input.IsKeyPressed(VK_DOWN) || input.IsKeyPressed('S');
 
-	float deltaTime = UTimeManager::Instance().GetDeltaTime();
+	float deltaTime = static_cast<float>(UTimeManager::Instance().GetDeltaTime());
 
     Player->HandleInput(left, right, up, down, deltaTime);
+
+    // 발사
+    //if (input.IsKeyPressed(VK_SPACE))
+    //{
+    //    Player->FireBabyBug();
+    //}
 }
 
 
 void UGameManager::HandleGameOverInput()
 {
-    if (UInputManager::Instance().IsKeyJustPressed(VK_SPACE))
+    if (UInputManager::Instance().IsKeyPressed(VK_SPACE))
     {
         CurrentState = EGameState::MAIN;
     }
@@ -286,36 +303,40 @@ void UGameManager::HandleGameOverInput()
 
 void UGameManager::SpawnEnemy()
 {
-    // 레벨에 따른 적 타입 선택
-    //int enemyTypeMax = std::min(4, 1 + Level / 3);
-    //int enemyType = RandomInt(RandomGen) % enemyTypeMax;
-    //
-    //Enemy* newEnemy = new Enemy(static_cast<Enemy::EnemyType>(enemyType));
-    //
-    //// 스피드 배율 적용
-    //newEnemy->Velocity.y *= EnemySpeedMultiplier;
-    //
-    //// 위치 설정
+    FVector enemyPosition = { 0.0f,0.0f,0.0f };
+    FVector enemyVelocity = { 0.01f, 0.01f, 0.01f };
+    FVector enemyScale = { 0.05f, 0.05f, 0.05f };
+
+    UEnemy* newEnemy = new UEnemy(enemyPosition, enemyVelocity);
+
+    // 스피드 배율 적용
+    newEnemy->Velocity.y *= EnemySpeedMultiplier;
+	newEnemy->Scale = enemyScale;
+
+    // 위치 설정
     //newEnemy->SetRandomStartPosition();
-    //
-    //Enemies.push_back(newEnemy);
-    //EnemiesSpawnedThisLevel++;
+
+    Enemies.push_back(newEnemy);
+    EnemiesSpawnedThisLevel++;
 }
 
 void UGameManager::SpawnItem()
 {
-    //int itemType = SelectItemType();
-    //Item* newItem = new Item(static_cast<Item::ItemType>(itemType));
-    //
-    //// 랜덤 위치 설정
-    //float x = WORLD_LEFT + (WORLD_RIGHT - WORLD_LEFT) * RandomFloat(RandomGen);
-    //float y = WORLD_TOP;
-    //newItem->Location = FVector(x, y, 0.0f);
-    //
-    //Items.push_back(newItem);
+    // 랜덤 위치 설정
+    float x = WORLD_LEFT + (WORLD_RIGHT - WORLD_LEFT) * RandomFloat(RandomGen);
+    float y = WORLD_TOP;
+
+	FVector itemPosition = { x, y, 0.0f };
+    FVector itemRotation = { 0.0f, 0.0f, 0.0f };
+    FVector itemVelocity = { 0.02f, 0.02f, 0.02f };
+    FVector itemScale = { 0.025f, 0.025f, 0.025f };
+
+    int itemType = SelectItemType();
+	UItem* newItem = new UItem(static_cast<EItem>(itemType), itemPosition, itemRotation, itemVelocity, itemScale);
+    Items.push_back(newItem);
 }
 
-void UGameManager::SpawnProjectile(int type, FVector position, FVector direction, GameObject* owner)
+void UGameManager::SpawnProjectile(int type, FVector position, FVector direction, UGameObject* owner)
 {
     /*Projectile* newProjectile = new Projectile(
         static_cast<Projectile::ProjectileType>(type),
@@ -327,16 +348,98 @@ void UGameManager::SpawnProjectile(int type, FVector position, FVector direction
     Projectiles.push_back(newProjectile);*/
 }
 
-//void UGameManager::SpawnEffect(int type, FVector position)
-//{
-//}
-
 void UGameManager::CheckCollisions()
 {
+	if (!Player || !Player->bIsAlive) return;
+
+    // 플레이어 - 적
+	for (UEnemy* enemy : Enemies)
+	{
+		if (enemy && enemy->bIsAlive && Player->CheckCollision(enemy))
+		{
+			HandlePlayerEnemyCollision(Player, enemy);
+		}
+	}
+
+    // 플레이어 - 아이템
+    for (UItem* item : Items)
+    {
+		if (item && item->bIsAlive && Player->CheckCollision(item))
+		{
+			HandlePlayerItemCollision(Player, item);
+		}
+    }
+
+    // 투사체 - 적
+    /*for (auto projectile : Projectiles)
+    {
+        if (projectile && projectile->bIsAlive)
+        {
+            for (auto enemy : Enemies)
+            {
+                if (enemy && enemy->bIsAlive)
+                {
+                    if (projectile->CheckCollision(enemy))
+                    {
+                        HandleProjectileEnemyCollision(projectile, enemy);
+                    }
+                }
+            }
+        }
+    }*/
+}
+
+void UGameManager::HandlePlayerEnemyCollision(UPlayer* player, UEnemy* enemy)
+{
+	if (!player || !enemy) return;
+	player->OnCollision(enemy);
+	enemy->OnCollision(player);
+
+	// 게임 오버
+    //GameOver();
+}
+
+void UGameManager::HandlePlayerItemCollision(UPlayer* player, UItem* item)
+{
+	if (!player || !item) return;
+	player->OnCollision(item);
+	item->OnCollision(player);
 }
 
 void UGameManager::RemoveDeadObjects()
-{
+{// 플레이어는 별도 처리
+	// 적 제거
+	Enemies.erase(std::remove_if(Enemies.begin(), Enemies.end(),
+		[](UEnemy* enemy) {
+			if (!enemy->bIsAlive)
+			{
+				delete enemy;
+				return true;
+			}
+			return false;
+		}), Enemies.end());
+
+	// 아이템 제거
+	Items.erase(std::remove_if(Items.begin(), Items.end(),
+		[](UItem* item) {
+			if (!item->bIsAlive)
+			{
+				delete item;
+				return true;
+			}
+			return false;
+		}), Items.end());
+
+	// 투사체 제거
+	/*Projectiles.erase(std::remove_if(Projectiles.begin(), Projectiles.end(),
+		[](Projectile* projectile) {
+			if (!projectile->bIsAlive)
+			{
+				delete projectile;
+				return true;
+			}
+			return false;
+		}), Projectiles.end());*/
 }
 
 void UGameManager::ClearAllObjects()
@@ -347,59 +450,104 @@ void UGameManager::ClearAllObjects()
         Player = nullptr;
     }
 
-    /*for (auto enemy : Enemies) delete enemy;
+    for (auto enemy : Enemies) delete enemy;
     for (auto item : Items) delete item;
-    for (auto projectile : Projectiles) delete projectile;
-    for (auto effect : Effects) delete effect;
+    //for (auto projectile : Projectiles) delete projectile;
 
     Enemies.clear();
     Items.clear();
-    Projectiles.clear();
-    Effects.clear();*/
+    //Projectiles.clear();
 }
 
 void UGameManager::CheckBoundaries()
 {
+    // 플레이어 경계 제한
+    if (Player)
+    {
+        float r = Player->Scale.x;
+        Player->Location.x = max(WORLD_LEFT + r, min(WORLD_RIGHT - r, Player->Location.x));
+        Player->Location.y = max(WORLD_BOTTOM + r, min(WORLD_TOP - r, Player->Location.y));
+    }
+
+    // 화면 밖 적 제거
+    for (auto enemy : Enemies)
+    {
+        if (enemy && enemy->Location.y < WORLD_BOTTOM - 0.1f)
+        {
+            enemy->bIsAlive = false;
+        }
+    }
+
+    // 화면 밖 아이템 제거
+    for (auto item : Items)
+    {
+        if (item && item->Location.y < WORLD_BOTTOM - 0.1f)
+        {
+            item->bIsAlive = false;
+        }
+    }
 }
 
 void UGameManager::AddScore(int points)
 {
+    Score += points;
 }
 
 void UGameManager::NextLevel()
 {
+    Level++;
+    LevelTimer = 0.0f;
+    EnemiesSpawnedThisLevel = 0;
+
+    // 난이도 증가
+    UpdateDifficulty();
 }
 
 void UGameManager::UpdateDifficulty()
 {
+    // 레벨에 따른 난이도 조정
+    CurrentEnemySpawnRate = BaseEnemySpawnRate * std::pow(0.9f, Level - 1);
+    EnemySpeedMultiplier = 1.0f + (Level - 1) * 0.15f;
+    MaxEnemiesPerLevel = 20 + Level * 5;
+
+    // 최소/최대값 제한
+    CurrentEnemySpawnRate = max(0.5f, CurrentEnemySpawnRate);
+    EnemySpeedMultiplier = min(3.0f, EnemySpeedMultiplier);
 }
 
 void UGameManager::CheckLevelCompletion()
 {
+    // 일정 시간이 지나고 모든 적을 처치했으면 다음 레벨
+    if (LevelTimer > 30.0f && Enemies.empty() &&
+        EnemiesSpawnedThisLevel >= MaxEnemiesPerLevel)
+    {
+        NextLevel();
+    }
 }
 
-void UGameManager::CreateEnemyWave(int waveType)
+bool UGameManager::ShouldDropItem(UEnemy* enemy)
 {
+    // 적 타입과 레벨에 따른 드롭 확률
+    float dropChance = 0.1f + Level * 0.02f;
+    return RandomFloat(RandomGen) < dropChance;
 }
 
-void UGameManager::SpawnEnemyFormation(int formationType)
-{
-}
 
 int UGameManager::SelectItemType()
 {
-    return 0;
+	int itemTypeCount = 4; // FlowerShield, BeeMisile, BabyBug, BeanBug
+    return RandomInt(RandomGen) % itemTypeCount;
 }
 
 int UGameManager::GetTotalObjectCount() const
 {
-    return 0;
+    return 1 + Enemies.size() + Items.size()/* + Projectiles.size()*/;
 }
 
 void UGameManager::GetObjectCounts(int& enemies, int& items, int& projectiles, int& effects) const
 {
-}
-
-void UGameManager::SetupTimers()
-{
+    enemies = Enemies.size();
+    items = Items.size();
+    /*projectiles = Projectiles.size();
+    effects = Effects.size();*/
 }

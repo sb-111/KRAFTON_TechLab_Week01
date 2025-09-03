@@ -5,7 +5,10 @@
 #include "pch.h"
 
 class URenderer;
+class UGameObject;
 class UPlayer;
+class UEnemy;
+class UItem;
 
 enum class EGameState
 {
@@ -41,20 +44,17 @@ public:
     void Render(URenderer* renderer);
     void RenderGameObjects(URenderer* renderer);
     void EndRender(URenderer* renderer);
-    //void RenderEffects(URenderer* renderer);
 
     // 입력 처리
     void ProcessKeyboardInput();
     void HandleMainInput();
     void HandleGameplayInput();
-    //void HandlePauseInput();
     void HandleGameOverInput();
 
     // 오브젝트 생성
     void SpawnEnemy();
     void SpawnItem();
-    void SpawnProjectile(int type, FVector position, FVector direction, GameObject* owner);
-    //void SpawnEffect(int type, FVector position);
+    void SpawnProjectile(int type, FVector position, FVector direction, UGameObject* owner);
 
     // 오브젝트 관리
     void RemoveDeadObjects();
@@ -63,9 +63,9 @@ public:
 
     // 충돌 처리
     void CheckCollisions();
-    //void HandlePlayerEnemyCollision(LadyBug* player, Enemy* enemy);
-    //void HandlePlayerItemCollision(LadyBug* player, Item* item);
-    //void HandleProjectileEnemyCollision(Projectile* projectile, Enemy* enemy);
+    void HandlePlayerEnemyCollision(UPlayer* player, UEnemy* enemy);
+    void HandlePlayerItemCollision(UPlayer* player, UItem* item);
+    //void HandleProjectileEnemyCollision(Projectile* projectile, UEnemy* enemy);
 
     // 게임 로직
     void AddScore(int points);
@@ -76,26 +76,20 @@ public:
     // Getter 함수들
     EGameState GetState() const { return CurrentState; }
     int GetScore() const { return Score; }
-    //int GetHighScore() const { return HighScore; }
     int GetLevel() const { return Level; }
-    //float GetGameTime() const { return GameTime; }
-    //LadyBug* GetPlayer() { return Player; }
+    UPlayer* GetPlayer() { return Player; }
 
     // 적 패턴 생성
     void CreateEnemyWave(int waveType);
     void SpawnEnemyFormation(int formationType);
 
     // 아이템 드롭 확률
-    //bool ShouldDropItem(Enemy* enemy);
+    bool ShouldDropItem(UEnemy* enemy);
     int SelectItemType();
 
     // 디버그 정보
     int GetTotalObjectCount() const;
     void GetObjectCounts(int& enemies, int& items, int& projectiles, int& effects) const;
-
-    // 시간 관련
-    void SetupTimers();
-    void HandleSlowMotion(float duration = 1.0f, float scale = 0.3f);
 
 private:
     UGameManager();
@@ -105,14 +99,21 @@ private:
 
 	// 게임 오브젝트 관리
 	UPlayer* Player;
-	//std::vector<Enemy*> Enemies;
-	//std::vector<Item*> Items;
+	std::vector<UEnemy*> Enemies;
+	std::vector<UItem*> Items;
 	//std::vector<Projectile*> Projectiles;
 
     // 게임 데이터
     int Score = 0;
-    //int HighScore = 0;
     int Level = 1;
+    float GameTime = 0.0f;
+    float LevelTimer = 0.0f;
+
+    // 스폰 타이머
+    float EnemySpawnTimer;
+    float ItemSpawnTimer;
+    float NextEnemySpawn;
+    float NextItemSpawn;
 
     // 난이도 설정
     float BaseEnemySpawnRate = 2.0f;
@@ -129,5 +130,10 @@ private:
     // 렌더링 리소스
     ID3D11Buffer* SphereVertexBuffer;
     UINT SphereVertexCount;
+
+    const float WORLD_LEFT = -1.0f;
+    const float WORLD_RIGHT = 1.0f;
+    const float WORLD_TOP = 1.0f;
+    const float WORLD_BOTTOM = -1.0f;
 };
 
