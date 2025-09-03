@@ -20,25 +20,31 @@ void UBeanBugProjectile::Update(float deltaTime)
 	{
 		if (this->Location.x > 1.0f - this->Scale.x)
 		{
+			this->Location.x = 1.0f - this->Scale.x;
 			this->Velocity.x *= -1.0f;
 			BounceCount++;
 		}
 		if (this->Location.x < -1.0f + this->Scale.x)
 		{
+			this->Location.x = -1.0f + this->Scale.x;
 			this->Velocity.x *= -1.0f;
 			BounceCount++;
 		}
 		if (this->Location.y > 1.0f - this->Scale.y)
 		{
+			this->Location.y = 1.0f - this->Scale.y;
 			this->Velocity.y *= -1.0f;
 			BounceCount++;
 		}
 		if (this->Location.y < -1.0f + this->Scale.y)
 		{
+			this->Location.y = -1.0f + this->Scale.y;
 			this->Velocity.y *= -1.0f;
 			BounceCount++;
 		}
 	}
+
+	this->Rotation.z += this->rotationSpeed * deltaTime;
 }
 
 void UBeanBugProjectile::OnCollision(UGameObject* other)
