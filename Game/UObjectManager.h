@@ -20,19 +20,16 @@ public:
 
 	void SpawnPlayer(const FVector& position);
 	UEnemy* SpawnEnemy(const FVector& position, float speedMultiplier = 1.0f);
-	UItem* SpawnItem(int itemType, const FVector& position);
+	UItem* SpawnItem(EItem itemType, const FVector& position);
+	// UProjectile* SpawnProjectile 만들어야함
 
 	void UpdateAllObjects(float deltaTime);
-	void RemoveDeadObjects();
-	void ClearAllObjects();
 
 	void RenderAllObjects(URenderer* renderer, ID3D11Buffer* sphereBuffer, UINT sphereVertCount);
-	void CheckCollisions();
-	void CheckBoundaries();
 
-	UPlayer* GetPlayer() const;
-	size_t GetEnemyCount() const;
-	size_t GetItemCount() const;
+	//UPlayer* GetPlayer() const;
+	//size_t GetEnemyCount() const;
+	//size_t GetItemCount() const;
 
 	void DebugDrawInfo();
 
@@ -42,9 +39,6 @@ private:
 
 	template<typename T>
 	T* ActivateFromPool(std::vector<std::unique_ptr<T>>& pool);
-
-	void HandlePlayerEnemyCollision(UPlayer* player, UEnemy* enemy);
-	void HandlePlayerItemCollision(UPlayer* player, UItem* item);
 
 	std::unique_ptr<UPlayer> Player;
 	std::vector<std::unique_ptr<UEnemy>> EnemiesPool;
@@ -66,8 +60,8 @@ inline T* UObjectManager::ActivateFromPool(std::vector<std::unique_ptr<T>>& pool
 		}
 	}
 
-	auto obj = std::make_unique<T>(FVector{ 0,0,0 }, FVector{ 0,0,0 });
+	/*auto obj = std::make_unique<T>(FVector{ 0,0,0 }, FVector{ 0,0,0 });
 	obj->bIsAlive = true;
-	pool.push_back(std::move(obj));
-	return pool.back().get();
+	pool.push_back(std::move(obj));*/
+	return nullptr;
 }

@@ -278,24 +278,30 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
     UPlayer* player= new UPlayer(playerPosition, playerRotation, playerScale);*/
 
     FVector playerPosition = { 0.0f,0.0f,0.0f };
-    ObjectManager.Initialize(/*enemyPoolSize=*/128, /*itemPoolSize=*/8);
+    ObjectManager.Initialize(/*enemyPoolSize=*/256, /*itemPoolSize=*/8);
     ObjectManager.SpawnPlayer(playerPosition);
 
     //int enemyCount = 10;
     //UEnemy** enemyList = new UEnemy*[enemyCount];
 
     const int WINDOW_W = 1024, WINDOW_H = 1024;
+    const int WINDOW_M = 32;
     const int enemyCount = 100;
     double enemyTimer = 0.0;
     double enemyzz = 1.0;
 
     for (int i = 0; i < enemyCount; i++) 
     {
-        int spawnX = std::rand() % WINDOW_W;
-        int spawnY = -(std::rand() % 101);
+        int enemySpawnX = std::rand() % WINDOW_W;
+        int enemySpawnY = -(std::rand() % 101);
+        FVector enemySpawnPos = PixelToWorld(enemySpawnX, enemySpawnY, WINDOW_W, WINDOW_H);
 
-        FVector spawnPos = PixelToWorld(spawnX, spawnY, WINDOW_W, WINDOW_H);
-        ObjectManager.SpawnEnemy(spawnPos);
+        const int itemSpawnX = WINDOW_M + (std::rand() % (WINDOW_W - 2 * WINDOW_M));
+        const int itemSpawnY = WINDOW_M + (std::rand() % (WINDOW_H - 2 * WINDOW_M));
+        FVector itemSpawnPos = PixelToWorld(itemSpawnX, itemSpawnY, WINDOW_W, WINDOW_H);
+
+        ObjectManager.SpawnEnemy(enemySpawnPos);
+        ObjectManager.SpawnItem(EItem::BeanBug, itemSpawnPos);
     }
 
     //for (int i = 0; i < enemyCount; i++)
