@@ -38,6 +38,7 @@ public:
     {
         DirectX::XMMATRIX WorldMatrix;
         float DeltaTime;
+        float padding[3];              // 12바이트 패딩 (합쳐서 16바이트)
     };
 
     std::map<std::string, ID3D11ShaderResourceView*> Textures;
