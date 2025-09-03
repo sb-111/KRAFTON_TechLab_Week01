@@ -6,7 +6,11 @@
 #include "UPlayer.h"
 #include "UEnemy.h"
 #include "UItem.h"
-//#include "Projectile.h"
+#include "UProjectile.h"
+#include "UFlowerShieldProjectile.h"
+#include "UBeeMisileProjectile.h"
+#include "UBabyBugProjectile.h"
+#include "UBeanBugProjectile.h"
 #include <ctime>
 #include <cmath>
 
@@ -21,7 +25,7 @@ UGameManager::UGameManager()
     , EnemySpawnTimer(0.0f)
     , ItemSpawnTimer(0.0f)
     , NextEnemySpawn(2.0f)
-    , NextItemSpawn(10.0f)
+    , NextItemSpawn(2.0f)
     , BaseEnemySpawnRate(2.0f)
     , CurrentEnemySpawnRate(2.0f)
     , EnemySpeedMultiplier(1.0f)
@@ -160,13 +164,14 @@ void UGameManager::UpdateGameplay()
     }
 
     // 투사체 업데이트
-    //for (auto projectile : Projectiles)
-    //{
-    //    if (projectile && projectile->bIsAlive)
-    //    {
-    //        projectile->Update(deltaTime);
-    //    }
-    //}
+    for (auto projectile : Projectiles)
+    {
+        if (projectile && projectile->bIsAlive)
+        {
+            projectile->Update(deltaTime);
+            projectile->CalculateWorldMatrix();
+        }
+    }
 
     // 충돌 체크
     CheckCollisions();
@@ -230,14 +235,14 @@ void UGameManager::RenderGameObjects(URenderer* renderer)
         }
     }
 
-    //// 투사체 렌더링
-    //for (auto projectile : Projectiles)
-    //{
-    //    if (projectile && projectile->bIsAlive)
-    //    {
-    //        projectile->Render(renderer, SphereVertexBuffer, SphereVertexCount);
-    //    }
-    //}
+    // 투사체 렌더링
+    for (auto projectile : Projectiles)
+    {
+        if (projectile && projectile->bIsAlive)
+        {
+            projectile->Render(renderer, SphereVertexBuffer, SphereVertexCount);
+        }
+    }
 }
 
 void UGameManager::EndRender(URenderer* renderer)
@@ -324,28 +329,53 @@ void UGameManager::SpawnItem()
 {
     // 랜덤 위치 설정
     float x = WORLD_LEFT + (WORLD_RIGHT - WORLD_LEFT) * RandomFloat(RandomGen);
-    float y = WORLD_TOP;
+    float y = WORLD_TOP - 0.5f;
 
 	FVector itemPosition = { x, y, 0.0f };
     FVector itemRotation = { 0.0f, 0.0f, 0.0f };
-    FVector itemVelocity = { 0.02f, 0.02f, 0.02f };
-    FVector itemScale = { 0.025f, 0.025f, 0.025f };
+    FVector itemVelocity = { 0.5f, -0.5f, 0.0f };   // 얘도 랜덤
+    FVector itemScale = { 0.04f, 0.04f, 0.04f };
 
     int itemType = SelectItemType();
-	UItem* newItem = new UItem(static_cast<EItem>(itemType), itemPosition, itemRotation, itemVelocity, itemScale);
+	UItem* newItem = new UItem(static_cast<EItemType>(itemType), itemPosition, itemRotation, itemVelocity, itemScale);
     Items.push_back(newItem);
 }
 
-void UGameManager::SpawnProjectile(int type, FVector position, FVector direction, UGameObject* owner)
+void UGameManager::SpawnProjectile(EItemType type, FVector position, FVector velocity, UGameObject* owner)
 {
-    /*Projectile* newProjectile = new Projectile(
-        static_cast<Projectile::ProjectileType>(type),
-        position,
-        direction,
-        owner
-    );
+    UProjectile* newProjectile;
 
-    Projectiles.push_back(newProjectile);*/
+    switch (type)
+    {
+    case EItemType::FlowerShield:
+        newProjectile = new UFlowerShieldProjectile(
+            EProjectileType::FlowerShieldProjectile,
+            position, { 0.0f,0.0f,0.0f }, { 0.01f, 0.01f,0.01f }, velocity
+        );
+        break;
+    case EItemType::BeeMisile:
+        newProjectile = new UBeeMisileProjectile(
+            EProjectileType::BeeMisileProjectile,
+            position, { 0.0f,0.0f,0.0f }, { 0.01f, 0.01f,0.01f }, velocity
+        );
+        break;
+    case EItemType::BabyBug:
+        newProjectile = new UBabyBugProjectile(
+            EProjectileType::BabyBugProjectile,
+            position, { 0.0f,0.0f,0.0f }, { 0.01f, 0.01f,0.01f }, velocity
+        );
+        break;
+    case EItemType::BeanBug:
+        newProjectile = new UBeanBugProjectile(
+            EProjectileType::BeanBugProjectile,
+            position, { 0.0f,0.0f,0.0f }, { 0.01f, 0.01f,0.01f }, velocity
+        );
+        break;
+    default:
+        break;
+    }
+
+    Projectiles.push_back(newProjectile);
 }
 
 void UGameManager::CheckCollisions()
@@ -402,6 +432,7 @@ void UGameManager::HandlePlayerEnemyCollision(UPlayer* player, UEnemy* enemy)
 void UGameManager::HandlePlayerItemCollision(UPlayer* player, UItem* item)
 {
 	if (!player || !item) return;
+    SpawnProjectile(item->GetItemType(), player->Location, { 0.0f,-0.02f,0.0f }, player);
 	player->OnCollision(item);
 	item->OnCollision(player);
 }
@@ -431,15 +462,15 @@ void UGameManager::RemoveDeadObjects()
 		}), Items.end());
 
 	// 투사체 제거
-	/*Projectiles.erase(std::remove_if(Projectiles.begin(), Projectiles.end(),
-		[](Projectile* projectile) {
+	Projectiles.erase(std::remove_if(Projectiles.begin(), Projectiles.end(),
+		[](UProjectile* projectile) {
 			if (!projectile->bIsAlive)
 			{
 				delete projectile;
 				return true;
 			}
 			return false;
-		}), Projectiles.end());*/
+		}), Projectiles.end());
 }
 
 void UGameManager::ClearAllObjects()
@@ -452,11 +483,11 @@ void UGameManager::ClearAllObjects()
 
     for (auto enemy : Enemies) delete enemy;
     for (auto item : Items) delete item;
-    //for (auto projectile : Projectiles) delete projectile;
+    for (auto projectile : Projectiles) delete projectile;
 
     Enemies.clear();
     Items.clear();
-    //Projectiles.clear();
+    Projectiles.clear();
 }
 
 void UGameManager::CheckBoundaries()
@@ -479,13 +510,23 @@ void UGameManager::CheckBoundaries()
     }
 
     // 화면 밖 아이템 제거
-    for (auto item : Items)
+    /*for (auto item : Items)
     {
         if (item && item->Location.y < WORLD_BOTTOM - 0.1f)
         {
             item->bIsAlive = false;
         }
+    }*/
+
+    // 화면 밖 투사체 제거
+    for (auto projectile : Projectiles)
+    {
+        if (projectile && projectile->Location.y - projectile->Scale.y < WORLD_BOTTOM)
+        {
+            projectile->bIsAlive = false;
+        }
     }
+
 }
 
 void UGameManager::AddScore(int points)

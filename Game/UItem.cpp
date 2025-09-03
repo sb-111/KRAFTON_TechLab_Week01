@@ -1,13 +1,12 @@
 #include "UItem.h"
+#include "GameManager.h"
+#include "UPlayer.h"
 
 void UItem::OnCollision(UGameObject* other)
 {
+	if (typeid(*other) != typeid(UPlayer)) return;
+
 	bIsAlive = false;
-	//delete this;
-	/*if (this->CheckCollision(other)) 
-	{
-		delete this;
-	}*/
 }
 
 void UItem::Update(float deltaTime)
@@ -32,7 +31,7 @@ void UItem::Update(float deltaTime)
 	}
 }
 
-EItem UItem::GetItemType()
+EItemType UItem::GetItemType()
 {
 	return ItemType;
 }

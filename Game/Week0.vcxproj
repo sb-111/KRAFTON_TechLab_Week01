@@ -136,11 +136,18 @@
     <ClCompile Include="ImGui\imgui_tables.cpp" />
     <ClCompile Include="ImGui\imgui_widgets.cpp" />
     <ClCompile Include="main.cpp" />
+    <ClCompile Include="UBabyBugProjectile.cpp" />
+    <ClCompile Include="UBabyBugProjectile.h" />
+    <ClCompile Include="UBeanBugProjectile.cpp" />
+    <ClCompile Include="UBeanBugProjectile.h" />
+    <ClCompile Include="UBeeMisileProjectile.cpp" />
     <ClCompile Include="UEnemy.cpp" />
+    <ClCompile Include="UFlowerShieldProjectile.cpp" />
     <ClCompile Include="UItem.cpp" />
     <ClCompile Include="UPlayer.cpp" />
     <ClCompile Include="Renderer.cpp" />
     <ClCompile Include="TimeManager.cpp" />
+    <ClCompile Include="UProjectile.cpp" />
   </ItemGroup>
   <ItemGroup>
     <FxCompile Include="ShaderW0.hlsl">
@@ -168,6 +175,8 @@
     <ClInclude Include="ImGui\imstb_textedit.h" />
     <ClInclude Include="ImGui\imstb_truetype.h" />
     <ClInclude Include="InputManager.h" />
+    <ClInclude Include="UBeeMisileProjectile.h" />
+    <ClInclude Include="UFlowerShieldProjectile.h" />
     <ClInclude Include="UItem.h" />
     <ClInclude Include="pch.h" />
     <ClInclude Include="UEnemy.h" />
@@ -176,6 +185,7 @@
     <ClInclude Include="Renderer.h" />
     <ClInclude Include="Sphere.h" />
     <ClInclude Include="TimeManager.h" />
+    <ClInclude Include="UProjectile.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
