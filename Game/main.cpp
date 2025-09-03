@@ -16,7 +16,7 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
     {
         return true;
     }
-    
+
     switch (message)
     {
     case WM_KEYDOWN:
@@ -74,13 +74,14 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
     UINT numVerticesCube = sizeof(cube_texture_vertices) / sizeof(FVertexTexture);
     ID3D11Buffer* vertexBufferCube = renderer.CreateVertexBuffer(cube_texture_vertices, sizeof(cube_texture_vertices));
 
-	// 게임 매니저 초기화
-	UGameManager::Instance().Initialize(vertexBufferCube, numVerticesCube);
+    // 게임 매니저 초기화
+    UGameManager::Instance().Initialize(vertexBufferCube, numVerticesCube);
 
     // 타이머 초기화
     UTimeManager::Instance().Initialize();
-    
-	bool bIsExit = false;
+
+    bool bIsExit = false;
+
 
     while (bIsExit == false)
     {
@@ -101,8 +102,12 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
 
         ////////////////////////////////////////////
         // 매번 실행되는 코드를 여기에 추가합니다.
-        
+
         UGameManager::Instance().Update();
+
+        UGameManager::Instance().BeginRender(&renderer);
+
+        UGameManager::Instance().Render(&renderer);
 
         ImGui_ImplDX11_NewFrame();
         ImGui_ImplWin32_NewFrame();
@@ -119,7 +124,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
         ImGui::Render();
         ImGui_ImplDX11_RenderDrawData(ImGui::GetDrawData());
 
-		UGameManager::Instance().EndRender(&renderer);
+        UGameManager::Instance().EndRender(&renderer);
         ////////////////////////////////////////////
     }
 
