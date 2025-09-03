@@ -343,6 +343,7 @@ void URenderer::CreateDefaultTextrues()
 {
     ID3D11ShaderResourceView* playerTexture = nullptr;
     ID3D11ShaderResourceView* enemyTexture = nullptr;
+    ID3D11ShaderResourceView* mainMenuTexture = nullptr;
     ID3D11ShaderResourceView* mapTexture = nullptr;
 
     ID3D11ShaderResourceView* FlowerShieldTexture = nullptr;
@@ -368,6 +369,11 @@ void URenderer::CreateDefaultTextrues()
         Textures["Enemy"] = enemyTexture;
     }
 
+    hr = CreateTextureFromFile(Device, L"MainMenu.png", &mainMenuTexture);
+    if (SUCCEEDED(hr))
+    {
+        Textures["MainMenu"] = mainMenuTexture;
+    }
     hr = CreateTextureFromFile(Device, L"Map.png", &mapTexture);
     if (SUCCEEDED(hr))
     {

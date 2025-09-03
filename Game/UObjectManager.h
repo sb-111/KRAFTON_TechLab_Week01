@@ -33,12 +33,14 @@ public:
     void CreateBackGround(URenderer* renderer);
 
     UPlayer* GetPlayer() { return Player.get(); }
+    UBackGround* GetBackGround() { return BackGround.get(); }
     const std::vector<std::unique_ptr<UEnemy>>& GetActiveEnemies() { return ActiveEnemies; }
     const std::vector<std::unique_ptr<UItem>>& GetActiveItems() { return ActiveItems; }
     const std::vector<std::unique_ptr<UProjectile>>& GetActiveProjectiles() { return ActiveProjectiles; }
 
     void Update();
     void RenderAllObjects(URenderer* renderer, ID3D11Buffer* sphereBuffer, UINT sphereVertCount);
+    void RenderBackground(URenderer* renderer, ID3D11Buffer* sphereBuffer, UINT sphereVertCount);
     void CheckBoundaries();
 
 private:

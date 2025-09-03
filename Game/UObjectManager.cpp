@@ -47,7 +47,7 @@ void UObjectManager::Initialize(size_t enemyPoolSize, size_t itemPoolSize, size_
 void UObjectManager::Cleanup()
 {
     Player.reset();
-    BackGround.reset();
+    //BackGround.reset();
 
     // 활성 객체들 정리
     ActiveEnemies.clear();
@@ -219,7 +219,7 @@ void UObjectManager::CreateBackGround(URenderer* renderer)
     BackGround->Location = { 0,0,0 };
     BackGround->Rotation = { 0,0,0 };
     BackGround->Scale = { 1,1,1 };
-    BackGround->Texture = renderer->Textures["Map"];
+    BackGround->Texture = renderer->Textures["MainMenu"];
     BackGround->bIsAlive = true;
 }
 
@@ -279,6 +279,13 @@ void UObjectManager::RenderAllObjects(URenderer* renderer, ID3D11Buffer* vertexB
     // 플레이어 렌더링 (앞에서)
     if (Player && Player->bIsAlive) {
         Player->Render(renderer, vertexBuffer, vertexCount);
+    }
+}
+
+void UObjectManager::RenderBackground(URenderer* renderer, ID3D11Buffer* sphereBuffer, UINT sphereVertCount)
+{
+    if (BackGround && BackGround->bIsAlive) {
+        BackGround->Render(renderer, sphereBuffer, sphereVertCount);
     }
 }
 

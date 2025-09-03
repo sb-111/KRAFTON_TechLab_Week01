@@ -46,6 +46,10 @@ void UGameManager::Initialize(ID3D11Buffer* vertexBuffer, UINT vertexCount, URen
 
     // 랜덤 시드 설정
     RandomGen.seed(static_cast<unsigned int>(time(nullptr)));
+
+    // 배경 생성
+    UObjectManager::Instance().CreateBackGround(Renderer);
+    UObjectManager::Instance().GetBackGround()->Update(0.f);
 }
 
 void UGameManager::StartGame()
@@ -55,9 +59,7 @@ void UGameManager::StartGame()
 
     // 플레이어 생성
 	UObjectManager::Instance().SpawnPlayer();
-
-    // 배경 생성
-    UObjectManager::Instance().CreateBackGround(Renderer);
+    UObjectManager::Instance().GetBackGround()->Texture = Renderer->Textures["Map"];
 
     // 게임 변수 초기화
     Score = 0;
@@ -80,7 +82,8 @@ void UGameManager::Update()
     // 입력 업데이트
     UTimeManager::Instance().Update();
     UInputManager::Instance().Update();
-	UObjectManager::Instance().Update();
+    if (CurrentState == EGameState::PLAYING)
+        UObjectManager::Instance().Update();
     ProcessKeyboardInput();
 
     // 상태별 업데이트
@@ -160,7 +163,11 @@ void UGameManager::BeginRender(URenderer* renderer)
 
 void UGameManager::Render(URenderer* renderer)
 {
-    if (CurrentState == EGameState::PLAYING)
+    if (CurrentState == EGameState::MAIN)
+    {
+        UObjectManager::Instance().RenderBackground(renderer, VertexBuffer, VertexCount);
+    }
+    else
     {
         RenderGameObjects(renderer);
     }
