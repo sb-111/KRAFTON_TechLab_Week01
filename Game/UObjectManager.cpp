@@ -75,7 +75,7 @@ void UObjectManager::SpawnPlayer()
 {
     const FVector playerPosition = { 0.0f, 0.0f, 0.0f };
     const FVector playerRotation = { 0.0f, 0.0f, 0.0f };
-    const FVector playerScale = { 0.05f, 0.05f, 0.05f };
+    const FVector playerScale = { 0.07f, 0.07f, 0.07f };
 
     Player = std::make_unique<UPlayer>(playerPosition, playerRotation, playerScale);
     Player->bIsAlive = true;
