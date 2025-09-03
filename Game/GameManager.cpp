@@ -49,7 +49,6 @@ void UGameManager::Initialize(ID3D11Buffer* vertexBuffer, UINT vertexCount, URen
 
     // 배경 생성
     UObjectManager::Instance().CreateBackGround(Renderer);
-    UObjectManager::Instance().GetBackGround()->Update(0.f);
 }
 
 void UGameManager::StartGame()

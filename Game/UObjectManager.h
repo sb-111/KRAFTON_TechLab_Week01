@@ -21,6 +21,7 @@ public:
         static UObjectManager inst;
         return inst;
     }
+    ~UObjectManager();
 
     void Initialize(size_t enemyPoolSize, size_t itemPoolSize, size_t projectilePoolSize);
     void Cleanup();
@@ -45,7 +46,6 @@ public:
 
 private:
     UObjectManager() = default;
-    ~UObjectManager() = default;
 
     // 팩토리 메서드들
     std::unique_ptr<UEnemy> CreateEnemyObject();

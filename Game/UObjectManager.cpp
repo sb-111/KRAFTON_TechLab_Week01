@@ -12,6 +12,12 @@
 #include "BackGround.h"
 #include <cmath>
 
+UObjectManager::~UObjectManager()
+{
+    Cleanup();
+    BackGround.reset();
+}
+
 void UObjectManager::Initialize(size_t enemyPoolSize, size_t itemPoolSize, size_t projectilePoolSize)
 {
     MaxEnemyPoolSize = enemyPoolSize;
@@ -47,7 +53,6 @@ void UObjectManager::Initialize(size_t enemyPoolSize, size_t itemPoolSize, size_
 void UObjectManager::Cleanup()
 {
     Player.reset();
-    //BackGround.reset();
 
     // 활성 객체들 정리
     ActiveEnemies.clear();
@@ -221,6 +226,7 @@ void UObjectManager::CreateBackGround(URenderer* renderer)
     BackGround->Scale = { 1,1,1 };
     BackGround->Texture = renderer->Textures["MainMenu"];
     BackGround->bIsAlive = true;
+    BackGround->Update(0.f);
 }
 
 
