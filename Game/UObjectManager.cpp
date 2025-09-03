@@ -225,7 +225,7 @@ std::unique_ptr<UProjectile> UObjectManager::CreateProjectileByType(EProjectileT
 		return std::make_unique<UBabyBugProjectile>(type, position, rotation, scale, velocity, 1.0f, true);
 
 	case EProjectileType::BeanBugProjectile:
-		return std::make_unique<UBeanBugProjectile>(type, position, rotation, scale, velocity, 0.0f, false);
+		return std::make_unique<UBeanBugProjectile>(type, position, rotation, scale, velocity, 4.0f, true);
 
 	default:
 		return nullptr;
