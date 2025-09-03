@@ -19,6 +19,8 @@ public:
 		: Location(location), Rotation(rotation), Scale(scale), Velocity(velocity), bIsAlive(true) {
 	}
 
+	ID3D11ShaderResourceView* Texture = nullptr;
+
 	virtual ~UGameObject() {}
 	virtual bool CheckCollision(UGameObject* other);
 	virtual void OnCollision(UGameObject* other) = 0;

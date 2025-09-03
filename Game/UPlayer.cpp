@@ -21,20 +21,39 @@ void UPlayer::Update(float deltaTime)
 
 void UPlayer::HandleInput(bool left, bool right, bool up, bool down, float deltaTime)
 {
-	if (left)
-	{
-		this->Location.x -= this->Speed * deltaTime;
-	}
-	if (right)
-	{
-		this->Location.x += this->Speed * deltaTime;
-	}
-	if (up)
-	{
-		this->Location.y += this->Speed * deltaTime;
-	}
-	if (down)
-	{
-		this->Location.y -= this->Speed * deltaTime;
-	}
+    if (up)
+        this->Location.y += this->Speed * deltaTime;
+    if (down)
+        this->Location.y -= this->Speed * deltaTime;
+    if (left)
+        this->Location.x -= this->Speed * deltaTime;
+    if (right)
+        this->Location.x += this->Speed * deltaTime;
+
+
+    float targetZRotation = Rotation.z;
+
+    if (up && !left && !right) targetZRotation = 0.0f;
+    else if (down && !left && !right) targetZRotation = 180.0f;
+    else if (left && !up && !down) targetZRotation = 90.0f;
+    else if (right && !up && !down) targetZRotation = 270.0f;
+    else if (up && left) targetZRotation = 45.0f;
+    else if (up && right) targetZRotation = 315.0f;
+    else if (down && left) targetZRotation = 135.0f;
+    else if (down && right) targetZRotation = 225.0f;
+
+    float currentAngle = Rotation.z;
+    float deltaAngle = targetZRotation - currentAngle;
+    if (deltaAngle > 180.0f) 
+    {
+        deltaAngle -= 360.0f;
+    }
+    else if (deltaAngle < -180.0f) 
+    {
+        deltaAngle += 360.0f;
+    }
+    float alpha = 0.2f;
+    float lerpedZ = currentAngle + deltaAngle * alpha;
+
+    Rotation = { 0.0f, 0.0f, lerpedZ };
 }

@@ -28,9 +28,9 @@ void URenderer::Create(HWND hWindow)
     //샘플러 상태 생성
     D3D11_SAMPLER_DESC sampDesc = {};
     sampDesc.Filter = D3D11_FILTER_MIN_MAG_MIP_LINEAR;
-    sampDesc.AddressU = D3D11_TEXTURE_ADDRESS_WRAP;
-    sampDesc.AddressV = D3D11_TEXTURE_ADDRESS_WRAP;
-    sampDesc.AddressW = D3D11_TEXTURE_ADDRESS_WRAP;
+    sampDesc.AddressU = D3D11_TEXTURE_ADDRESS_BORDER;
+    sampDesc.AddressV = D3D11_TEXTURE_ADDRESS_BORDER;
+    sampDesc.AddressW = D3D11_TEXTURE_ADDRESS_BORDER;
     sampDesc.ComparisonFunc = D3D11_COMPARISON_NEVER;
     sampDesc.MinLOD = 0;
     sampDesc.MaxLOD = D3D11_FLOAT32_MAX;
@@ -173,23 +173,15 @@ void URenderer::CreateShader()
     {
         { "POSITION", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, 0, D3D11_INPUT_PER_VERTEX_DATA, 0 },
         //{ "COLOR", 0, DXGI_FORMAT_R32G32B32A32_FLOAT, 0, 12, D3D11_INPUT_PER_VERTEX_DATA, 0 },
-        { "TEXCOORD", 0, DXGI_FORMAT_R32G32_FLOAT, 0, D3D11_APPEND_ALIGNED_ELEMENT, D3D11_INPUT_PER_VERTEX_DATA, 0 },
+        { "TEXCOORD", 0, DXGI_FORMAT_R32G32_FLOAT, 0, 12, D3D11_INPUT_PER_VERTEX_DATA, 0 },
     };
 
     Device->CreateInputLayout(layout, ARRAYSIZE(layout), vertexshaderCSO->GetBufferPointer(), vertexshaderCSO->GetBufferSize(), &SimpleInputLayout);
 
-    Stride = sizeof(FVertexSimple);
+    Stride = sizeof(FVertexTexture);
 
     vertexshaderCSO->Release();
     pixelshaderCSO->Release();
-
-    DirectX::TexMetadata md;
-    DirectX::ScratchImage img;
-    HRESULT hr = DirectX::LoadFromWICFile(L"Player.png", DirectX::WIC_FLAGS_NONE, &md, img);
-    if (SUCCEEDED(hr))
-    {
-        DirectX::CreateShaderResourceView(Device, img.GetImages(), img.GetImageCount(), md, &TestTextureView);
-    }
 }
 
 void URenderer::ReleaseShader()
@@ -210,12 +202,6 @@ void URenderer::ReleaseShader()
     {
         SimpleVertexShader->Release();
         SimpleVertexShader = nullptr;
-    }
-
-    if (TestTextureView)
-    {
-        TestTextureView->Release();
-        TestTextureView = nullptr;
     }
 }
 
@@ -244,7 +230,7 @@ void URenderer::PrepareShader()
         DeviceContext->VSSetConstantBuffers(0, 1, &ConstantBuffer);
     }
 
-    // 픽셀 셰이더에 텍스처와 샘플러를 설정합니다.
+    // 픽셀 셰이더에 샘플러를 설정합니다.
     if (SamplerState)
     {
         DeviceContext->PSSetSamplers(0, 1, &SamplerState);
@@ -273,6 +259,8 @@ ID3D11Buffer* URenderer::CreateVertexBuffer(FVertexSimple* vertices, UINT byteWi
 
     Device->CreateBuffer(&vertexbufferdesc, &vertexbufferSRD, &vertexBuffer);
 
+
+    CreateTextrues();
     return vertexBuffer;
 }
 
@@ -348,14 +336,62 @@ void URenderer::UpdateConstant(DirectX::XMMATRIX WorldMatrix)
     }
 }
 
+void URenderer::CreateTextrues()
+{
+    ID3D11ShaderResourceView* playerTexture = nullptr;
+    ID3D11ShaderResourceView* enemyTexture = nullptr;
+
+    HRESULT hr = CreateTextureFromFile(Device, L"Player.png", &playerTexture);
+    if (SUCCEEDED(hr))
+    {
+        Textures["Player"] = playerTexture;
+    }
+
+    hr = CreateTextureFromFile(Device, L"Enemy.png", &enemyTexture);
+    if (SUCCEEDED(hr))
+    {
+        Textures["Enemy"] = enemyTexture;
+    }
+}
+
+HRESULT URenderer::CreateTextureFromFile(ID3D11Device* device, const std::wstring& filePath, ID3D11ShaderResourceView** ppSRV)
+{
+    DirectX::TexMetadata md;
+    DirectX::ScratchImage img;
+
+    HRESULT hr = DirectX::LoadFromWICFile(filePath.c_str(), DirectX::WIC_FLAGS_NONE, &md, img);
+    if (FAILED(hr))
+    {
+        return hr;
+    }
+
+    hr = DirectX::CreateShaderResourceView(device, img.GetImages(), img.GetImageCount(), md, ppSRV);
+
+    return hr;
+}
+
+void URenderer::ReleaseTextures()
+{
+    for (auto texture : Textures)
+    {
+        if(texture.second)
+        {
+            texture.second->Release();
+            texture.second = nullptr;
+        }
+    }
+
+    Textures.clear();
+}
+
 void URenderer::UpdateTexture(ID3D11ShaderResourceView* Texture)
 {
     if (Texture)
     {
         DeviceContext->PSSetShaderResources(0, 1, &Texture);
     }
-    else if (TestTextureView)
+    else
     {
-        DeviceContext->PSSetShaderResources(0, 1, &TestTextureView);
+        DeviceContext->PSSetShaderResources(0, 1, &Textures["Player"]);
     }
 }

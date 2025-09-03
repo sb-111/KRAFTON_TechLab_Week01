@@ -39,6 +39,7 @@ public:
         DirectX::XMMATRIX WorldMatrix;
     };
 
+    std::map<std::string, ID3D11ShaderResourceView*> Textures;
 public:
     // 렌더러 초기화 함수
     void Create(HWND hWindow);
@@ -89,6 +90,12 @@ public:
     void UpdateConstant(FVector Offset, float Scale = 1.0f);
 
     void UpdateConstant(DirectX::XMMATRIX WorldMatrix);
+
+    void CreateTextrues();
+
+    HRESULT CreateTextureFromFile(ID3D11Device* device, const std::wstring& filePath, ID3D11ShaderResourceView** ppSRV);
+
+    void ReleaseTextures();
 
     void UpdateTexture(ID3D11ShaderResourceView* Texture);
 };
