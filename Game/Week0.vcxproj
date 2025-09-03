@@ -136,20 +136,13 @@
     <ClCompile Include="ImGui\imgui_tables.cpp" />
     <ClCompile Include="ImGui\imgui_widgets.cpp" />
     <ClCompile Include="main.cpp" />
-    <ClCompile Include="UBabyBugProjectile.cpp">
-      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">false</ExcludedFromBuild>
-    </ClCompile>
-    <ClCompile Include="UBabyBugProjectile.h">
-      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">false</ExcludedFromBuild>
-    </ClCompile>
-    <ClCompile Include="UBeanBugProjectile.cpp">
-      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">false</ExcludedFromBuild>
-    </ClCompile>
-    <ClCompile Include="UBeanBugProjectile.h" />
+    <ClCompile Include="UBabyBugProjectile.cpp" />
+    <ClCompile Include="UBeanBugProjectile.cpp" />
     <ClCompile Include="UBeeMisileProjectile.cpp" />
     <ClCompile Include="UEnemy.cpp" />
     <ClCompile Include="UFlowerShieldProjectile.cpp" />
     <ClCompile Include="UItem.cpp" />
+    <ClCompile Include="UObjectManager.cpp" />
     <ClCompile Include="UPlayer.cpp" />
     <ClCompile Include="Renderer.cpp" />
     <ClCompile Include="TimeManager.cpp" />
@@ -181,11 +174,14 @@
     <ClInclude Include="ImGui\imstb_textedit.h" />
     <ClInclude Include="ImGui\imstb_truetype.h" />
     <ClInclude Include="InputManager.h" />
+    <ClInclude Include="UBabyBugProjectile.h" />
+    <ClInclude Include="UBeanBugProjectile.h" />
     <ClInclude Include="UBeeMisileProjectile.h" />
     <ClInclude Include="UFlowerShieldProjectile.h" />
     <ClInclude Include="UItem.h" />
     <ClInclude Include="pch.h" />
     <ClInclude Include="UEnemy.h" />
+    <ClInclude Include="UObjectManager.h" />
     <ClInclude Include="UPlayer.h" />
     <ClInclude Include="Primitive.h" />
     <ClInclude Include="Renderer.h" />

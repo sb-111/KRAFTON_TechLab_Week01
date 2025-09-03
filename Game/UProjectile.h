@@ -10,19 +10,21 @@ enum class EProjectileType
 class UProjectile : public UGameObject 
 {
 private:
-	EProjectileType Type;
+	EProjectileType type;
 protected:
 	bool bShouldBounce;
 	int BounceCount;
 	int MaxBounces;
+	float rotationSpeed;
 public: 
 	UProjectile(EProjectileType type, FVector startPos, FVector rotation, FVector scale, FVector velocity, float maxBounces = 0, bool bounce = false)
-		:Type(type), bShouldBounce(bounce), BounceCount(0), MaxBounces(maxBounces), UGameObject(startPos, rotation, velocity, scale)
+		:type(type), bShouldBounce(bounce), BounceCount(0), MaxBounces(maxBounces), rotationSpeed(300.0f), UGameObject(startPos, rotation, velocity, scale)
 	{
 	}
 	virtual ~UProjectile() {}
-	virtual void Update(float deltaTime) = 0;
-	virtual void OnCollision(UGameObject* other) = 0;
+	virtual void Update(float deltaTime) {}
+	virtual void OnCollision(UGameObject* other){}
 	virtual void HandleWallBounce() {}
 	bool GetShouldBounce() { return bShouldBounce; }
+	EProjectileType GetProjectileType() { return type; }
 };
