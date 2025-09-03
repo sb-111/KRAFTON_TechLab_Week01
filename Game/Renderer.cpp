@@ -321,7 +321,7 @@ void URenderer::UpdateConstant(FVector Offset, float Scale)
     }
 }
 
-void URenderer::UpdateConstant(DirectX::XMMATRIX WorldMatrix)
+void URenderer::UpdateConstant(DirectX::XMMATRIX WorldMatrix, float DeltaTime)
 {
     if (ConstantBuffer)
     {
@@ -331,6 +331,7 @@ void URenderer::UpdateConstant(DirectX::XMMATRIX WorldMatrix)
         FConstantWorld* constants = (FConstantWorld*)constantbufferMSR.pData;
         {
             constants->WorldMatrix = WorldMatrix;
+            constants->DeltaTime = DeltaTime;
         }
         DeviceContext->Unmap(ConstantBuffer, 0);
     }

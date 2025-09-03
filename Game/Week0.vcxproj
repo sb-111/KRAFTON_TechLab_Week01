@@ -136,9 +136,15 @@
     <ClCompile Include="ImGui\imgui_tables.cpp" />
     <ClCompile Include="ImGui\imgui_widgets.cpp" />
     <ClCompile Include="main.cpp" />
-    <ClCompile Include="UBabyBugProjectile.cpp" />
-    <ClCompile Include="UBabyBugProjectile.h" />
-    <ClCompile Include="UBeanBugProjectile.cpp" />
+    <ClCompile Include="UBabyBugProjectile.cpp">
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">false</ExcludedFromBuild>
+    </ClCompile>
+    <ClCompile Include="UBabyBugProjectile.h">
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">false</ExcludedFromBuild>
+    </ClCompile>
+    <ClCompile Include="UBeanBugProjectile.cpp">
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">false</ExcludedFromBuild>
+    </ClCompile>
     <ClCompile Include="UBeanBugProjectile.h" />
     <ClCompile Include="UBeeMisileProjectile.cpp" />
     <ClCompile Include="UEnemy.cpp" />

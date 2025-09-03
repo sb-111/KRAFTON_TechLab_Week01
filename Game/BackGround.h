@@ -3,6 +3,6 @@
 
 class UBackGround : public UGameObject
 {
-
+public:
 };
 

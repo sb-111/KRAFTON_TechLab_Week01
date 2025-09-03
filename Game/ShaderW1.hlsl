@@ -2,6 +2,7 @@
 cbuffer constants : register(b0)
 {
     row_major matrix matWorld;
+    float deltaTime;
 }
 
 struct VS_INPUT
@@ -33,10 +34,14 @@ SamplerState samplerState : register(s0);
 
 float4 mainPS(PS_INPUT input) : SV_TARGET
 {
-    float4 textureColor = shaderTexture.Sample(samplerState, input.tex);
+    float2 finalUV = input.tex;
 
-    // Output the color directly
-    //return input.color;
+    if (deltaTime > 0.0f)
+    {
+        finalUV.y += deltaTime * 0.2f;
+        finalUV = frac(finalUV);
+    }
+    float4 textureColor = shaderTexture.Sample(samplerState, finalUV);
     
     return textureColor;
 }

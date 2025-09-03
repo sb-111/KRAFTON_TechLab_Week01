@@ -37,6 +37,7 @@ public:
     struct FConstantWorld
     {
         DirectX::XMMATRIX WorldMatrix;
+        float DeltaTime;
     };
 
     std::map<std::string, ID3D11ShaderResourceView*> Textures;
@@ -89,7 +90,7 @@ public:
 
     void UpdateConstant(FVector Offset, float Scale = 1.0f);
 
-    void UpdateConstant(DirectX::XMMATRIX WorldMatrix);
+    void UpdateConstant(DirectX::XMMATRIX WorldMatrix, float DeltaTime = 0.f);
 
     void CreateTextrues();
 

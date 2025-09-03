@@ -18,8 +18,8 @@ public:
 	UGameObject(FVector location, FVector rotation, FVector velocity, FVector scale = { 1.0f, 1.0f, 1.0f })
 		: Location(location), Rotation(rotation), Scale(scale), Velocity(velocity), bIsAlive(true) {
 	}
-
 	ID3D11ShaderResourceView* Texture = nullptr;
+
 
 	virtual ~UGameObject() {}
 	virtual bool CheckCollision(UGameObject* other);
