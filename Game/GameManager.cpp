@@ -14,6 +14,7 @@
 #include "BackGround.h"
 #include <ctime>
 #include <cmath>
+#include "ResourceManager.h"
 
 UGameManager::UGameManager()
     : CurrentState(EGameState::MAIN)
@@ -58,7 +59,7 @@ void UGameManager::StartGame()
 
     // 플레이어 생성
 	UObjectManager::Instance().SpawnPlayer();
-    UObjectManager::Instance().GetBackGround()->Texture = Renderer->Textures["Map"];
+    UObjectManager::Instance().GetBackGround()->Texture = UResourceManager::Instance().GetTextures(L"Map");
 
     // 게임 변수 초기화
     Score = 0;
@@ -157,7 +158,7 @@ void UGameManager::BeginRender(URenderer* renderer)
 {
     // 준비 작업
     renderer->Prepare();
-    renderer->PrepareShader();
+    renderer->PrepareRender();
 }
 
 void UGameManager::Render(URenderer* renderer)
@@ -242,10 +243,6 @@ void UGameManager::SpawnEnemy()
     FVector enemyPosition = { x, y, 0.0f };
 
     UEnemy* newEnemy = UObjectManager::Instance().SpawnEnemy(enemyPosition, EnemySpeedMultiplier);
-    if (newEnemy)
-    {
-        newEnemy->Texture = Renderer->Textures["Enemy"];
-    }
 }
 
 void UGameManager::SpawnItem()
@@ -267,11 +264,6 @@ void UGameManager::SpawnItem()
     EItemType itemType = static_cast<EItemType>(uItemType);
 
     UItem* newItem = UObjectManager::Instance().SpawnItem(itemType, itemPosition);
-    if (newItem)
-    {
-        std::string itemTypeString = ItemTypeToString(itemType);
-        newItem->Texture = Renderer->Textures[itemTypeString];
-    }
 }
 
 void UGameManager::SpawnProjectile(EItemType type, UGameObject* owner)

@@ -4,7 +4,7 @@
 
 void UBackGround::BeginPlay()
 {
-    Texture = UResourceManager::Instance().GetTextures(L"Map");
+    Texture = UResourceManager::Instance().GetTextures(L"MainMenu");
     Mesh = UResourceManager::Instance().GetMesh(L"Cube");
     Shader = UResourceManager::Instance().GetShader(L"Default");
 }

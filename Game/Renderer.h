@@ -76,14 +76,9 @@ public:
 
     void Prepare();
 
-    void PrepareShader();
+    void PrepareRender();
 
     void RenderPrimitive(ID3D11Buffer* pBuffer, UINT numVertices);
-
-    ID3D11Buffer* CreateVertexBuffer(FVertexSimple* vertices, UINT byteWidth);
-    ID3D11Buffer* CreateVertexBuffer(FVertexTexture* vertices, UINT byteWidth);
-
-    void ReleaseVertexBuffer(ID3D11Buffer* vertexBuffer);
 
     void CreateConstantBuffer();
 
@@ -102,4 +97,6 @@ public:
     void UpdateTexture(ID3D11ShaderResourceView* Texture);
 
     void UpdateShader(class UShader* shader);
+
+    void UpdateShader();
 };

@@ -4,7 +4,6 @@
 // sphere 가정
 bool UGameObject::CheckCollision(UGameObject* other)
 {
-
     if (!other) return false;
 
     // 두 공 중심 사이의 거리 계산 

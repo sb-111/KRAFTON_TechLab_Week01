@@ -106,6 +106,8 @@ void URenderer::CreateFrameBuffer()
     framebufferRTVdesc.ViewDimension = D3D11_RTV_DIMENSION_TEXTURE2D; // 2D 텍스처
 
     Device->CreateRenderTargetView(FrameBuffer, &framebufferRTVdesc, &FrameBufferRTV);
+
+    CreateShader();
 }
 
 void URenderer::ReleaseFrameBuffer()
@@ -219,7 +221,7 @@ void URenderer::Prepare()
     DeviceContext->OMSetBlendState(BlendState, nullptr, 0xffffffff);
 }
 
-void URenderer::PrepareShader()
+void URenderer::PrepareRender()
 {
     // 버텍스 쉐이더에 상수 버퍼를 설정합니다.
     if (ConstantBuffer)
@@ -241,46 +243,6 @@ void URenderer::RenderPrimitive(ID3D11Buffer* pBuffer, UINT numVertices)
     DeviceContext->IASetVertexBuffers(0, 1, &pBuffer, &Stride, &offset);
 
     DeviceContext->Draw(numVertices, 0);
-}
-
-ID3D11Buffer* URenderer::CreateVertexBuffer(FVertexSimple* vertices, UINT byteWidth)
-{
-    // 2. Create a vertex buffer
-    D3D11_BUFFER_DESC vertexbufferdesc = {};
-    vertexbufferdesc.ByteWidth = byteWidth;
-    vertexbufferdesc.Usage = D3D11_USAGE_IMMUTABLE; // will never be updated 
-    vertexbufferdesc.BindFlags = D3D11_BIND_VERTEX_BUFFER;
-
-    D3D11_SUBRESOURCE_DATA vertexbufferSRD = { vertices };
-
-    ID3D11Buffer* vertexBuffer;
-
-    Device->CreateBuffer(&vertexbufferdesc, &vertexbufferSRD, &vertexBuffer);
-
-    //Should Remove
-    CreateDefaultTextrues();
-    return vertexBuffer;
-}
-
-ID3D11Buffer* URenderer::CreateVertexBuffer(FVertexTexture* vertices, UINT byteWidth)
-{
-    D3D11_BUFFER_DESC vertexbufferdesc = {};
-    vertexbufferdesc.ByteWidth = byteWidth;
-    vertexbufferdesc.Usage = D3D11_USAGE_IMMUTABLE; // will never be updated 
-    vertexbufferdesc.BindFlags = D3D11_BIND_VERTEX_BUFFER;
-
-    D3D11_SUBRESOURCE_DATA vertexbufferSRD = { vertices };
-
-    ID3D11Buffer* vertexBuffer;
-
-    Device->CreateBuffer(&vertexbufferdesc, &vertexbufferSRD, &vertexBuffer);
-
-    return vertexBuffer;
-}
-
-void URenderer::ReleaseVertexBuffer(ID3D11Buffer* vertexBuffer)
-{
-    vertexBuffer->Release();
 }
 
 void URenderer::CreateConstantBuffer()
@@ -462,7 +424,17 @@ void URenderer::UpdateTexture(ID3D11ShaderResourceView* Texture)
 
 void URenderer::UpdateShader(UShader* shader)
 {
+    if (!shader)
+        return;
+
+    DeviceContext->IASetInputLayout(shader->GetInputLayout());
     DeviceContext->VSSetShader(shader->GetVertexShader(), nullptr, 0);
     DeviceContext->PSSetShader(shader->GetPixelShader(), nullptr, 0);
-    DeviceContext->IASetInputLayout(shader->GetInputLayout());
+}
+
+void URenderer::UpdateShader()
+{
+    DeviceContext->VSSetShader(SimpleVertexShader, nullptr, 0);
+    DeviceContext->PSSetShader(SimplePixelShader, nullptr, 0);
+    DeviceContext->IASetInputLayout(SimpleInputLayout);
 }

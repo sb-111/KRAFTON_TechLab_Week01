@@ -224,8 +224,8 @@ void UObjectManager::CreateBackGround(URenderer* renderer)
     BackGround->Location = { 0,0,0 };
     BackGround->Rotation = { 0,0,0 };
     BackGround->Scale = { 1,1,1 };
-    BackGround->Texture = renderer->Textures["MainMenu"];
     BackGround->bIsAlive = true;
+    BackGround->BeginPlay();
     BackGround->Update(0.f);
 }
 
@@ -242,7 +242,6 @@ void UObjectManager::Update()
     // 플레이어 업데이트
     if (Player && Player->bIsAlive) {
         Player->Update(deltaTime);
-        Player->CalculateWorldMatrix();
     }
 
     // 활성 객체들 업데이트 및 비활성화된 객체 풀 반환
