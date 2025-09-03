@@ -113,10 +113,35 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
         ImGui_ImplWin32_NewFrame();
         ImGui::NewFrame();
 
-        ImGui::Begin("Jungle Property Window");
+        ImGui::Begin("Lady Bug");
         ////////////////////////////////////
 
-        ImGui::Text("Hello Jungle World!");
+        ImGui::Text("Current Score : %d", UGameManager::Instance().GetScore());
+        if (UGameManager::Instance().GetState() == EGameState::GAME_OVER)
+        {
+            ImGui::OpenPopup("Final Score");
+            if (ImGui::BeginPopupModal("Final Score", NULL, ImGuiWindowFlags_AlwaysAutoResize))
+            {
+                ImGui::Text("Your Score : %d", UGameManager::Instance().GetScore());
+                ImGui::Separator();
+                ImGui::Text("Press SPACE to restart");
+                ImGui::Separator();
+                ImGui::Text("Produced By");
+                ImGui::Text("Lee JeongBeom");
+                ImGui::Text("Park SunHa");
+                ImGui::Text("Heo SeungBeen");
+                ImGui::Text("Jung SeokYoung");
+
+                //ImGui::Text("")
+                if (ImGui::Button("Close"))
+                {
+                    ImGui::CloseCurrentPopup();
+                    PostQuitMessage(0);
+                }
+                
+                ImGui::EndPopup();
+            }
+        }
 
         ////////////////////////////////////
         ImGui::End();
