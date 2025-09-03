@@ -113,38 +113,39 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
         ImGui_ImplWin32_NewFrame();
         ImGui::NewFrame();
 
-        ImGui::Begin("Lady Bug");
-        ////////////////////////////////////
-
-        ImGui::Text("Current Score : %d", UGameManager::Instance().GetScore());
-        if (UGameManager::Instance().GetState() == EGameState::GAME_OVER)
+        if (UGameManager::Instance().GetState() != EGameState::MAIN)
         {
-            ImGui::OpenPopup("Final Score");
-            if (ImGui::BeginPopupModal("Final Score", NULL, ImGuiWindowFlags_AlwaysAutoResize))
+            ImGui::Begin("Lady Bug");
+            ////////////////////////////////////
+
+            ImGui::Text("Current Score : %d", UGameManager::Instance().GetScore());
+            if (UGameManager::Instance().GetState() == EGameState::GAME_OVER)
             {
-                ImGui::Text("Your Score : %d", UGameManager::Instance().GetScore());
-                ImGui::Separator();
-                ImGui::Text("Press SPACE to restart");
-                ImGui::Separator();
-                ImGui::Text("Produced By");
-                ImGui::Text("Lee JeongBeom");
-                ImGui::Text("Park SunHa");
-                ImGui::Text("Heo SeungBeen");
-                ImGui::Text("Jung SeokYoung");
-
-                //ImGui::Text("")
-                if (ImGui::Button("Close"))
+                ImGui::OpenPopup("Final Score");
+                if (ImGui::BeginPopupModal("Final Score", NULL, ImGuiWindowFlags_AlwaysAutoResize))
                 {
-                    ImGui::CloseCurrentPopup();
-                    PostQuitMessage(0);
-                }
-                
-                ImGui::EndPopup();
-            }
-        }
+                    ImGui::Text("Your Score : %d", UGameManager::Instance().GetScore());
+                    ImGui::Separator();
+                    ImGui::Text("Press SPACE to restart");
+                    ImGui::Separator();
+                    ImGui::Text("Produced By");
+                    ImGui::Text("Lee JeongBeom");
+                    ImGui::Text("Park SunHa");
+                    ImGui::Text("Heo SeungBeen");
+                    ImGui::Text("Jung SeokYoung");
 
-        ////////////////////////////////////
-        ImGui::End();
+                    //ImGui::Text("")
+                    if (ImGui::Button("Close"))
+                    {
+                        ImGui::CloseCurrentPopup();
+                        PostQuitMessage(0);
+                    }
+                    ImGui::EndPopup();
+                }
+            }
+            ////////////////////////////////////
+            ImGui::End();
+        }
 
         ImGui::Render();
         ImGui_ImplDX11_RenderDrawData(ImGui::GetDrawData());
