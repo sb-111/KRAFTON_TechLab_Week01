@@ -91,6 +91,9 @@ public:
 	std::string ItemTypeToString(EItemType itemType) const;
     std::string ProjectileTypeToString(EProjectileType type) const;
 
+    // UI ฐüทร
+    void DrawUI();
+
 private:
     void SpawnBabyBugProjectiles(UGameObject* owner);
 
