@@ -21,5 +21,5 @@ public:
 	virtual void OnCollision(UGameObject* other);
 	virtual void Update(float deltaTime);
 	EItemType GetItemType();
-
+	void SetItemType(EItemType newType) { ItemType = newType; }
 };

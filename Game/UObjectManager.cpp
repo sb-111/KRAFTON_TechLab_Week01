@@ -1,30 +1,55 @@
 #include "UObjectManager.h"
+#include "GameManager.h"
+#include "Renderer.h"
+#include "TimeManager.h"
+#include "UPlayer.h"
+#include "UEnemy.h"
+#include "UItem.h"
+#include "UFlowerShieldProjectile.h"
+#include "UBeeMisileProjectile.h"
+#include "UBabyBugProjectile.h" 
+#include "UBeanBugProjectile.h"
+#include "BackGround.h"
 #include <cmath>
 
-void UObjectManager::Initialize(size_t enemyPoolSize, size_t itemPoolSize)
+void UObjectManager::Initialize(size_t enemyPoolSize, size_t itemPoolSize, size_t projectilePoolSize)
 {
+	// EnemiesPool 초기화
 	EnemiesPool.reserve(enemyPoolSize);
-	for (size_t i = 0; i < enemyPoolSize; i++) {
+	for (size_t i = 0; i < enemyPoolSize; ++i)
+	{
 		auto enemy = std::make_unique<UEnemy>(FVector{ 0.f,0.f,0.f }, FVector{ 0.f,0.f,0.f });
 		enemy->bIsAlive = false;
 		EnemiesPool.push_back(std::move(enemy));
 	}
 
+	// ItemsPool 초기화
 	ItemsPool.reserve(itemPoolSize);
-	for (size_t i = 0; i < itemPoolSize; i++) {
-		auto it = std::make_unique<UItem>(EItemType::FlowerShield, FVector{ 0.f,0.f,0.f }, FVector{ 0.f,0.f,0.f }, FVector{ 0.f,0.f,0.f });
+	for (size_t i = 0; i < itemPoolSize; ++i)
+	{
+		auto it = std::make_unique<UItem>(static_cast<EItemType>(i % 4), FVector{0.f,0.f,0.f}, FVector{0.f,0.f,0.f}, FVector{0.f,0.f,0.f});
 		it->bIsAlive = false;
 		ItemsPool.push_back(std::move(it));
+	}
+
+	// ProjectilesPool 초기화
+	ProjectilesPool.reserve(projectilePoolSize);
+	for (size_t i = 0; i < projectilePoolSize; ++i)
+	{
+		auto it = CreateProjectileByType(static_cast<EProjectileType>(i % 4), nullptr);
+		it->bIsAlive = false;
+		ProjectilesPool.push_back(std::move(it));
 	}
 }
 
 void UObjectManager::Cleanup()
 {
-	/*Player.reset();
+	Player.reset();
 	EnemiesPool.clear();
-	ItemsPool.clear();*/
+	ItemsPool.clear();
+	ProjectilesPool.clear();
 
-	if (Player) {
+	/*if (Player) {
 		Player->bIsAlive = false;
 		Player.reset();
 	}
@@ -35,17 +60,16 @@ void UObjectManager::Cleanup()
 
 	for (auto& it : ItemsPool) {
 		it->bIsAlive = false;
-		//it->LifeTime = 0.0f;
-	}
+	}*/
 }
 
-void UObjectManager::SpawnPlayer(const FVector& position)
+void UObjectManager::SpawnPlayer()
 {
-	const FVector kDefaultRotation{ 0.f, 0.f, 0.f };
-	const FVector kDefaultScale{ 0.05f, 0.05f, 0.05f };
-	const FVector kZeroVelocity{ 0.f, 0.f, 0.f };
+	const FVector playerPosition = { 0.0f,0.0f,0.0f };
+	const FVector playerRotation = { 0.0f, 0.0f, 0.0f };
+	const FVector playerScale = { 0.05f, 0.05f, 0.05f };
 
-	Player = std::make_unique<UPlayer>(position, kDefaultRotation, kDefaultScale, kZeroVelocity);
+	Player = std::make_unique<UPlayer>(playerPosition, playerRotation, playerScale);
 	Player->bIsAlive = true;
 }
 
@@ -70,9 +94,9 @@ UEnemy* UObjectManager::SpawnEnemy(const FVector& position, float speedMultiplie
 		0.0f
 	});
 
-	const float ENEMY_SPEED = 0.35f * (speedMultiplier > 0.f ? speedMultiplier : 1.0f);
+	const float ENEMY_SPEED = 0.05f * speedMultiplier;
 	enemy->Velocity = { dir.x * ENEMY_SPEED, dir.y * ENEMY_SPEED, 0.0f };
-	enemy->Scale = { 0.03f, 0.03f, 0.03f };
+	enemy->Scale = { 0.05f, 0.05f, 0.05f };
 	enemy->bIsAlive = true;
 
 	return enemy;
@@ -88,70 +112,229 @@ UItem* UObjectManager::SpawnItem(EItemType itemType, const FVector& position)
 	FVector dir{ std::cos(angle), std::sin(angle), 0.0f };
 	item->Velocity = FVector{ dir.x * ITEM_SPEED, dir.y * ITEM_SPEED, 0.0f };
 
+	item->SetItemType(itemType);
 	item->Location = position;
-	item->Scale = { 0.04f, 0.04f, 0.04f };
+	item->Scale = { 0.06f, 0.06f, 0.06f };
 	item->bIsAlive = true;
 
 	return item;
 }
 
-void UObjectManager::UpdateAllObjects(float deltaTime)
+UProjectile* UObjectManager::SpawnProjectile(EProjectileType type, UGameObject* owner)
 {
-	if (Player && Player->bIsAlive) {
+	// 풀에서 비활성화된 슬롯 찾기
+	UProjectile* projectile = nullptr;
+
+	for (auto& ptr : ProjectilesPool)
+	{
+		if (!ptr->bIsAlive)
+		{
+			if (ptr->GetProjectileType() == type)
+			{
+				projectile = ptr.get();
+				break;
+			}
+		}
+	}
+
+	// 사용 가능한 객체가 없으면 새로 생성
+	if (!projectile)
+	{
+		std::unique_ptr<UProjectile> newProjectile = CreateProjectileByType(type, owner);
+		if (newProjectile)
+		{
+			projectile = newProjectile.get();
+			ProjectilesPool.push_back(std::move(newProjectile));
+		}
+	}
+
+	if (projectile)
+	{
+		// 공통 초기화
+		projectile->Location = owner->Location;
+		projectile->Velocity = owner->Velocity;
+		projectile->bIsAlive = true;
+
+		// 타입별 크기 설정
+		switch (type)
+		{
+		case EProjectileType::FlowerShieldProjectile:
+		{
+			static_cast<UFlowerShieldProjectile*>(projectile)->SetOwner(owner);
+			projectile->Scale = { 0.1f, 0.1f, 0.1f };
+		}
+			break;
+		case EProjectileType::BeeMisileProjectile:
+			projectile->Scale = { 0.1f, 0.3f, 0.1f };
+			projectile->Velocity = { 0.0f, 0.2f, 0.0f };
+			break;
+		case EProjectileType::BabyBugProjectile:
+			projectile->Scale = { 0.025f, 0.025f, 0.025f };
+			break;
+		case EProjectileType::BeanBugProjectile:
+			projectile->Scale = { 0.1f, 0.1f, 0.1f };
+			break;
+		}
+	}
+
+	return projectile;
+}
+
+std::unique_ptr<UProjectile> UObjectManager::CreateProjectileByType(EProjectileType type, UGameObject* owner)
+{
+	FVector position;
+	FVector rotation;
+	FVector scale;
+	FVector velocity;
+
+	if (owner) 
+	{
+		position = owner->Location;
+		rotation = { 0.0f, 0.0f, 0.0f };
+		scale = { 0.1f, 0.1f, 0.1f };
+		velocity = owner->Velocity;
+	}
+	else
+	{
+		position = { 0.0f, 0.0f, 0.0f };
+		rotation = { 0.0f, 0.0f, 0.0f };
+		scale = { 0.1f, 0.1f, 0.1f };
+		velocity = { 0.0f, 0.0f, 0.0f };
+	}
+
+	switch (type)
+	{
+	case EProjectileType::FlowerShieldProjectile:
+		return std::make_unique<UFlowerShieldProjectile>(type, position, rotation, scale, velocity, 3.0f, true);
+
+	case EProjectileType::BeeMisileProjectile:
+		return std::make_unique<UBeeMisileProjectile>(type, position, rotation, scale, velocity, 0.0f, false);
+
+	case EProjectileType::BabyBugProjectile:
+		return std::make_unique<UBabyBugProjectile>(type, position, rotation, scale, velocity, 1.0f, true);
+
+	case EProjectileType::BeanBugProjectile:
+		return std::make_unique<UBeanBugProjectile>(type, position, rotation, scale, velocity, 0.0f, false);
+
+	default:
+		return nullptr;
+	}
+}
+
+void UObjectManager::CreateBackGround(URenderer* renderer)
+{
+	BackGround = std::make_unique<UBackGround>();
+	BackGround->Location = { 0,0,0 };
+	BackGround->Rotation = { 0,0,0 };
+	BackGround->Scale = { 1,1,1 };
+	BackGround->Texture = renderer->Textures["Map"];
+	BackGround->bIsAlive = true;
+}
+
+
+void UObjectManager::Update()
+{
+	float deltaTime = static_cast<float>(UTimeManager::Instance().GetDeltaTime());
+
+	if (BackGround && BackGround->bIsAlive) 
+	{
+		BackGround->Update(deltaTime);
+	}
+
+	if (Player && Player->bIsAlive) 
+	{
 		Player->Update(deltaTime);
 		Player->CalculateWorldMatrix();
 	}
 
-	const float MARGIN = 0.2f;
-	for (auto& e : EnemiesPool) {
-		if (!e->bIsAlive)	continue;
-		e->Update(deltaTime);
-
-		const FVector& p = e->Location;
-		if (p.x < WORLD_LEFT - MARGIN || p.x > WORLD_RIGHT + MARGIN ||
-			p.y < WORLD_BOTTOM - MARGIN || p.y > WORLD_TOP + MARGIN) {
-			e->bIsAlive = false;
+	for (auto& enemy : EnemiesPool) 
+	{
+		if (enemy && enemy->bIsAlive)
+		{
+			enemy->Update(deltaTime);
+			enemy->CalculateWorldMatrix();
 		}
 	}
 
-	for (auto& it : ItemsPool) {
-		if (!it->bIsAlive)	continue;
-		it->Update(deltaTime);
+	for (auto& item : ItemsPool) 
+	{
+		if (item && item->bIsAlive)
+		{
+			item->Update(deltaTime);
+			item->CalculateWorldMatrix();
+		}
+	}
+
+	for (auto& projectile : ProjectilesPool) 
+	{
+		if (projectile && projectile->bIsAlive)
+		{
+			projectile->Update(deltaTime);
+			projectile->CalculateWorldMatrix();
+		}
+	}
+
+	// 경계 체크
+	CheckBoundaries();
+}
+
+void UObjectManager::RenderAllObjects(URenderer* renderer, ID3D11Buffer* vertexBuffer, UINT vertexCount)
+{
+	if (BackGround && BackGround->bIsAlive)
+	{
+		BackGround->Render(renderer, vertexBuffer, vertexCount);
+	}
+
+	for (auto& projectiles : ProjectilesPool)
+	{
+		if (projectiles && projectiles->bIsAlive)
+		{
+			projectiles->Render(renderer, vertexBuffer, vertexCount);
+		}
+	}
+
+	for (auto& enemy : EnemiesPool) 
+	{
+		if (enemy && enemy->bIsAlive)
+		{
+			enemy->Render(renderer, vertexBuffer, vertexCount);
+		}
+	}
+
+	for (auto& item : ItemsPool) 
+	{
+		if (item && item->bIsAlive)
+		{
+			item->Render(renderer, vertexBuffer, vertexCount);
+		}
+	}
+
+	if (Player && Player->bIsAlive) 
+	{
+		Player->Render(renderer, vertexBuffer, vertexCount);
 	}
 }
 
-void UObjectManager::RenderAllObjects(URenderer* renderer, ID3D11Buffer* sphereBuffer, UINT sphereVertCount)
+void UObjectManager::CheckBoundaries()
 {
-	if (Player && Player->bIsAlive) {
-		Player->Render(renderer, sphereBuffer, sphereVertCount);
+	// 화면 밖 적 제거
+	for (auto& enemy : EnemiesPool)
+	{
+		if (enemy && UGameManager::Instance().IsOutOfWorld(enemy.get()))
+		{
+			enemy->bIsAlive = false;
+		}
 	}
 
-	for (auto& e : EnemiesPool) {
-		if (!e->bIsAlive)	continue;
-		e->CalculateWorldMatrix();
-		e->Render(renderer, sphereBuffer, sphereVertCount);
+	// 화면 밖 투사체 제거
+	for (auto& projectile : ProjectilesPool)
+	{
+		if (projectile && UGameManager::Instance().IsOutOfWorld(projectile.get()))
+		{
+			if (!projectile->GetShouldBounce())
+			{
+				projectile->bIsAlive = false;
+			}
+		}
 	}
-
-	for (auto& it : ItemsPool) {
-		if (!it->bIsAlive)	continue;
-		it->CalculateWorldMatrix();
-		it->Render(renderer, sphereBuffer, sphereVertCount);
-	}
-}
-
-void UObjectManager::DebugDrawInfo()
-{
-	int aliveCount = 0;
-	int deadCount = 0;
-
-	for (auto& e : EnemiesPool) {
-		if (e->bIsAlive) aliveCount++;
-		else deadCount++;
-	}
-
-	ImGui::Begin("ObjectManager Debug");
-	ImGui::Text("Enemies Total : %d", (int)EnemiesPool.size());
-	ImGui::Text("Enemies Alive : %d", aliveCount);
-	ImGui::Text("Enemies Dead  : %d", deadCount);
-	ImGui::End();
 }

@@ -27,8 +27,15 @@ void UPlayer::Update(float deltaTime)
 	HandleInput(left, right, up, down, deltaTime);
 
     Location.x += Velocity.x * deltaTime;
+    if (this->Location.x > 1.0f - this->Scale.x)
+    {
+        Location.x -= Velocity.x * deltaTime;
+    }
     Location.y += Velocity.y * deltaTime;
-
+    if (this->Location.y > 1.0f - this->Scale.y)
+    {
+        Location.y -= Velocity.y * deltaTime;
+    }
     UpdateRotationFromVelocity();
 
 	CalculateWorldMatrix();
@@ -50,19 +57,16 @@ void UPlayer::HandleInput(bool left, bool right, bool up, bool down, float delta
 
 void UPlayer::UpdateRotationFromVelocity()
 {
-    // 이동 중일 때만 회전을 업데이트합니다.
+    // 이동 중일 때만 회전을 업데이트
     if (Velocity.x != 0.0f || Velocity.y != 0.0f)
     {
-        // atan2를 사용하여 velocity 벡터로부터 목표 각도를 계산합니다.
-        // atan2(y, x)는 (x, y) 벡터의 각도를 라디안으로 반환합니다.
+        // atan2를 사용하여 목표 각도 계산
         float targetZRotationRad = atan2f(-Velocity.x, Velocity.y);
         float targetZRotationDeg = DirectX::XMConvertToDegrees(targetZRotationRad);
 
-        // 회전 보간 로직을 추가
         float currentAngle = Rotation.z;
         float deltaAngle = targetZRotationDeg - currentAngle;
 
-        // 각도 차이를 -180 ~ 180도로 정규화하여 최단 경로를 찾습니다.
         if (deltaAngle > 180.0f)
         {
             deltaAngle -= 360.0f;
@@ -72,7 +76,7 @@ void UPlayer::UpdateRotationFromVelocity()
             deltaAngle += 360.0f;
         }
 
-        // 보간된 각도로 Rotation을 업데이트합니다.
+        // 보간된 각도로 업데이트
         float alpha = 0.2f;
         Rotation.z += deltaAngle * alpha;
     }

@@ -1,11 +1,11 @@
 #include "GameManager.h"
 #include "InputManager.h"
 #include "TimeManager.h"
+#include "UObjectManager.h"
 #include "Renderer.h"
 #include "GameObject.h"
 #include "UPlayer.h"
 #include "UEnemy.h"
-#include "UItem.h"
 #include "UProjectile.h"
 #include "UFlowerShieldProjectile.h"
 #include "UBeeMisileProjectile.h"
@@ -18,7 +18,6 @@
 UGameManager::UGameManager()
     : CurrentState(EGameState::MAIN)
     , PreviousState(EGameState::MAIN)
-    , Player(nullptr)
     , Score(0)
     , Level(1)
     , GameTime(0.0f)
@@ -30,56 +29,40 @@ UGameManager::UGameManager()
     , BaseEnemySpawnRate(2.0f)
     , CurrentEnemySpawnRate(2.0f)
     , EnemySpeedMultiplier(1.0f)
-    , MaxEnemiesPerLevel(20)
-    , EnemiesSpawnedThisLevel(0)
     , RandomGen(std::random_device{}())
     , RandomFloat(0.0f, 1.0f)
     , RandomInt(0, 100)
-    , SphereVertexBuffer(nullptr)
-    , SphereVertexCount(0)
+    , VertexBuffer(nullptr)
+    , VertexCount(0)
 {
 }
 
 
-void UGameManager::Initialize(ID3D11Buffer* sphereBuffer, UINT sphereVertCount, URenderer* renderer)
+void UGameManager::Initialize(ID3D11Buffer* vertexBuffer, UINT vertexCount, URenderer* renderer)
 {
-    SphereVertexBuffer = sphereBuffer;
-    SphereVertexCount = sphereVertCount;
+    VertexBuffer = vertexBuffer;
+    VertexCount = vertexCount;
     Renderer = renderer;
 
-    // ∑£¥˝ Ω√µÂ º≥¡§
+    // ÎûúÎç§ ÏãúÎìú ÏÑ§Ï†ï
     RandomGen.seed(static_cast<unsigned int>(time(nullptr)));
-}
-
-void UGameManager::Cleanup()
-{
-    ClearAllObjects();
 }
 
 void UGameManager::StartGame()
 {
-    ClearAllObjects();
+    //ClearAllObjects();
 
-    // «√∑π¿ÃæÓ ª˝º∫
-    FVector playerPosition = { 0.0f,0.0f,0.0f };
-    FVector playerRotation = { 0.0f, 0.0f, 0.0f };
-    FVector playerScale = { 0.05f, 0.05f, 0.05f };
+    // ÌîåÎ†àÏù¥Ïñ¥ ÏÉùÏÑ±
+	UObjectManager::Instance().SpawnPlayer();
 
-    Player = new UPlayer(playerPosition, playerRotation, playerScale);
-    Player->Texture = Renderer->Textures["Player"];
+    // Î∞∞Í≤Ω ÏÉùÏÑ±
+    UObjectManager::Instance().CreateBackGround(Renderer);
 
-    bg = new UBackGround();
-    bg->Location = { 0,0,0 };
-    bg->Rotation = { 0,0,0 };
-    bg->Scale = { 1,1,1 };
-    bg->Texture = Renderer->Textures["Map"];
-
-    // ∞‘¿” ∫Øºˆ √ ±‚»≠
+    // Í≤åÏûÑ Î≥ÄÏàò Ï¥àÍ∏∞Ìôî
     Score = 0;
     Level = 1;
-    EnemiesSpawnedThisLevel = 0;
 
-    // ≥≠¿Ãµµ √ ±‚»≠
+    // ÎÇúÏù¥ÎèÑ Ï¥àÍ∏∞Ìôî
     CurrentEnemySpawnRate = BaseEnemySpawnRate;
     EnemySpeedMultiplier = 1.0f;
 
@@ -93,12 +76,13 @@ void UGameManager::GameOver()
 
 void UGameManager::Update()
 {
-    // ¿‘∑¬ æ˜µ•¿Ã∆Æ
+    // ÏûÖÎ†• ÏóÖÎç∞Ïù¥Ìä∏
     UTimeManager::Instance().Update();
     UInputManager::Instance().Update();
+	UObjectManager::Instance().Update();
     ProcessKeyboardInput();
 
-    // ªÛ≈¬∫∞ æ˜µ•¿Ã∆Æ
+    // ÏÉÅÌÉúÎ≥Ñ ÏóÖÎç∞Ïù¥Ìä∏
     switch (CurrentState)
     {
     case EGameState::MAIN:
@@ -115,7 +99,8 @@ void UGameManager::Update()
 
 void UGameManager::UpdateGameplay()
 {
-    if (!Player || !Player->bIsAlive)
+	UPlayer* player = UObjectManager::Instance().GetPlayer();
+    if (!player || !player->bIsAlive)
     {
         GameOver();
         return;
@@ -126,19 +111,23 @@ void UGameManager::UpdateGameplay()
     GameTime += deltaTime;
     LevelTimer += deltaTime;
 
-    // Ω∫∆˘ ≈∏¿Ã∏” æ˜µ•¿Ã∆Æ
+    // Ïä§Ìè∞ ÌÉÄÏù¥Î®∏ ÏóÖÎç∞Ïù¥Ìä∏
     EnemySpawnTimer += deltaTime;
     ItemSpawnTimer += deltaTime;
 
-    // ¿˚ Ω∫∆˘
-    if (EnemySpawnTimer >= NextEnemySpawn && EnemiesSpawnedThisLevel < MaxEnemiesPerLevel)
+    // Ï†Å Ïä§Ìè∞
+    const int enemiesCount = 10;
+    if (EnemySpawnTimer >= NextEnemySpawn)
     {
-        SpawnEnemy();
+        for (int i = 0; i < enemiesCount; ++i)
+        {
+			SpawnEnemy();
+        }
         EnemySpawnTimer = 0.0f;
         NextEnemySpawn = CurrentEnemySpawnRate * (0.8f + RandomFloat(RandomGen) * 0.4f);
     }
 
-    // æ∆¿Ã≈€ Ω∫∆˘
+    // ÏïÑÏù¥ÌÖú Ïä§Ìè∞
     if (ItemSpawnTimer >= NextItemSpawn)
     {
         SpawnItem();
@@ -146,56 +135,10 @@ void UGameManager::UpdateGameplay()
         NextItemSpawn = 8.0f + RandomFloat(RandomGen) * 4.0f;
     }
 
-    // «√∑π¿ÃæÓ æ˜µ•¿Ã∆Æ
-    if (bg)
-    {
-        bg->Update(deltaTime);
-    } 
-    if (Player)
-    {
-        Player->Update(deltaTime);
-    }
-
-    // ¿˚ æ˜µ•¿Ã∆Æ
-    for (auto enemy : Enemies)
-    {
-        if (enemy && enemy->bIsAlive)
-        {
-            enemy->Update(deltaTime);
-            enemy->CalculateWorldMatrix();
-        }
-    }
-
-    // æ∆¿Ã≈€ æ˜µ•¿Ã∆Æ
-    for (auto item : Items)
-    {
-        if (item && item->bIsAlive)
-        {
-            item->Update(deltaTime);
-			item->CalculateWorldMatrix();
-        }
-    }
-
-    // ≈ıªÁ√º æ˜µ•¿Ã∆Æ
-    for (auto projectile : Projectiles)
-    {
-        if (projectile && projectile->bIsAlive)
-        {
-            projectile->Update(deltaTime);
-            projectile->CalculateWorldMatrix();
-        }
-    }
-
-    // √Êµπ √º≈©
+    // Ï∂©Îèå Ï≤¥ÌÅ¨
     CheckCollisions();
 
-    // ∞Ê∞Ë √º≈©
-    CheckBoundaries();
-
-    // ¡◊¿∫ ø¿∫Í¡ß∆Æ ¡¶∞≈
-    RemoveDeadObjects();
-
-    // ∑π∫ß øœ∑· √º≈©
+    // Î†àÎ≤® ÏôÑÎ£å Ï≤¥ÌÅ¨
     CheckLevelCompletion();
 }
 
@@ -209,7 +152,7 @@ void UGameManager::UpdateGameOver()
 
 void UGameManager::BeginRender(URenderer* renderer)
 {
-    // ¡ÿ∫Ò ¿€æ˜
+    // Ï§ÄÎπÑ ÏûëÏóÖ
     renderer->Prepare();
     renderer->PrepareShader();
 }
@@ -224,44 +167,7 @@ void UGameManager::Render(URenderer* renderer)
 
 void UGameManager::RenderGameObjects(URenderer* renderer)
 {
-    // πÈ±◊∂ÛøÓµÂ ∑ª¥ı∏µ
-    if (bg)
-    {
-        bg->Render(renderer, SphereVertexBuffer, SphereVertexCount);
-    }
-
-    // ≈ıªÁ√º ∑ª¥ı∏µ
-    for (auto projectile : Projectiles)
-    {
-        if (projectile && projectile->bIsAlive)
-        {
-            projectile->Render(renderer, SphereVertexBuffer, SphereVertexCount);
-        }
-    }
-
-    // «√∑π¿ÃæÓ ∑ª¥ı∏µ
-    if (Player && Player->bIsAlive)
-    {
-        Player->Render(renderer, SphereVertexBuffer, SphereVertexCount);
-    }
-
-    // ¿˚ ∑ª¥ı∏µ
-    for (auto enemy : Enemies)
-    {
-        if (enemy && enemy->bIsAlive)
-        {
-            enemy->Render(renderer, SphereVertexBuffer, SphereVertexCount);
-        }
-    }
-
-    // æ∆¿Ã≈€ ∑ª¥ı∏µ
-    for (auto item : Items)
-    {
-        if (item && item->bIsAlive)
-        {
-            item->Render(renderer, SphereVertexBuffer, SphereVertexCount);
-        }
-    }
+	UObjectManager::Instance().RenderAllObjects(renderer, VertexBuffer, VertexCount);
 }
 
 void UGameManager::EndRender(URenderer* renderer)
@@ -295,11 +201,12 @@ void UGameManager::HandleMainInput()
 
 void UGameManager::HandleGameplayInput()
 {
+	UPlayer* Player = UObjectManager::Instance().GetPlayer();
     if (!Player) return;
 
     UInputManager input = UInputManager::Instance();
 
-    // ¿Ãµø
+    // Ïù¥Îèô
     bool left = input.IsKeyPressed(VK_LEFT) || input.IsKeyPressed('A');
     bool right = input.IsKeyPressed(VK_RIGHT) || input.IsKeyPressed('D');
     bool up = input.IsKeyPressed(VK_UP) || input.IsKeyPressed('W');
@@ -308,12 +215,6 @@ void UGameManager::HandleGameplayInput()
 	float deltaTime = static_cast<float>(UTimeManager::Instance().GetDeltaTime());
 
     Player->HandleInput(left, right, up, down, deltaTime);
-
-    // πﬂªÁ
-    //if (input.IsKeyPressed(VK_SPACE))
-    //{
-    //    Player->FireBabyBug();
-    //}
 }
 
 
@@ -327,164 +228,142 @@ void UGameManager::HandleGameOverInput()
 
 void UGameManager::SpawnEnemy()
 {
-    FVector enemyPosition = { 0.0f,0.0f,0.0f };
-    FVector enemyVelocity = { 0.01f, 0.01f, 0.01f };
-    FVector enemyScale = { 0.05f, 0.05f, 0.05f };
+    // ÎûúÎç§ ÏúÑÏπò ÏÑ§Ï†ï
+    float x = WORLD_LEFT + (WORLD_RIGHT - WORLD_LEFT) * RandomFloat(RandomGen);
+    float y = WORLD_TOP - 0.05f;  // ÌôîÎ©¥ ÏúÑÏ™ΩÏóêÏÑú Ïä§Ìè∞
 
-    UEnemy* newEnemy = new UEnemy(enemyPosition, enemyVelocity);
-    newEnemy->Texture = Renderer->Textures["Enemy"];
+    FVector enemyPosition = { x, y, 0.0f };
 
-
-    // Ω∫««µÂ πË¿≤ ¿˚øÎ
-    newEnemy->Velocity.y *= EnemySpeedMultiplier;
-	newEnemy->Scale = enemyScale;
-
-    // ¿ßƒ° º≥¡§
-    //newEnemy->SetRandomStartPosition();
-
-    Enemies.push_back(newEnemy);
-    EnemiesSpawnedThisLevel++;
+    UEnemy* newEnemy = UObjectManager::Instance().SpawnEnemy(enemyPosition, EnemySpeedMultiplier);
+    if (newEnemy)
+    {
+        newEnemy->Texture = Renderer->Textures["Enemy"];
+    }
 }
 
 void UGameManager::SpawnItem()
 {
-    // ∑£¥˝ ¿ßƒ° º≥¡§
     float x = WORLD_LEFT + (WORLD_RIGHT - WORLD_LEFT) * RandomFloat(RandomGen);
     float y = WORLD_TOP - 0.5f;
 
-	FVector itemPosition = { x, y, 0.0f };
-    FVector itemRotation = { 0.0f, 0.0f, 0.0f };
-    FVector itemVelocity = { 0.5f, -0.5f, 0.0f };   // æÍµµ ∑£¥˝
-    FVector itemScale = { 0.04f, 0.04f, 0.04f };
+    FVector itemPosition = { x, y, 0.0f };
 
     int uItemType = SelectItemType();
     EItemType itemType = static_cast<EItemType>(uItemType);
-	UItem* newItem = new UItem(itemType, itemPosition, itemRotation, itemVelocity, itemScale);
-    std::string itemTypeString = ItemTypeToString(itemType);
-    newItem->Texture = Renderer->Textures[itemTypeString];
 
-    Items.push_back(newItem);
+    UItem* newItem = UObjectManager::Instance().SpawnItem(itemType, itemPosition);
+    if (newItem)
+    {
+        std::string itemTypeString = ItemTypeToString(itemType);
+        newItem->Texture = Renderer->Textures[itemTypeString];
+    }
 }
 
 constexpr double PI = 3.14159265358979323846;
 
 void UGameManager::SpawnProjectile(EItemType type, UGameObject* owner)
 {
-    /*UProjectile* newProjectile;
-
-    newProjectile = new UBabyBugProjectile(
-        EProjectileType::BabyBugProjectile,
-		owner->Location, { 0.0f,0.0f,0.0f }, { 0.1f, 0.1f, 0.1f }, owner->Velocity
-    );*/
-
-    constexpr int NumProjectiles = 50;
-    constexpr float AngleStep = 15.0f; // degrees
-    constexpr float DelayStepSeconds = 0.1f;
-    constexpr float Speed = 0.5f;
-
-    float tmp = 0.1f;
-    for (int i = 0; i < NumProjectiles; ++i) {
-        float angleDegrees = i * AngleStep;
-        float angleRadians = angleDegrees * (PI / 180.0f);
-
-        FVector direction = {
-            std::cos(angleRadians),
-            std::sin(angleRadians),
-            0.0f
-        };
-
-        FVector velocity = {
-            direction.x * Speed,
-            direction.y * Speed,
-            direction.z * Speed
-        };
-
-        UProjectile* newProjectile = new UBabyBugProjectile(
-            EProjectileType::BabyBugProjectile,
-            owner,
-            owner->Location,
-            { 0.0f,0.0f,0.0f }, { 0.02f, 0.02f, 0.02f },
-            velocity,
-            tmp * i
-        );
-        Projectiles.push_back(newProjectile);
-
-
-    }
-    float ww = 0.0f;
-
-    /*switch (type)
     {
     case EItemType::FlowerShield:
-        newProjectile = new UFlowerShieldProjectile(
-            EProjectileType::FlowerShieldProjectile,
-            position, { 0.0f,0.0f,0.0f }, { 0.01f, 0.01f,0.01f }, velocity
-        );
+        projectileType = EProjectileType::FlowerShieldProjectile;
         break;
     case EItemType::BeeMisile:
-        newProjectile = new UBeeMisileProjectile(
-            EProjectileType::BeeMisileProjectile,
-            position, { 0.0f,0.0f,0.0f }, { 0.01f, 0.01f,0.01f }, velocity
-        );
+        projectileType = EProjectileType::BeeMisileProjectile;
         break;
     case EItemType::BabyBug:
-        newProjectile = new UBabyBugProjectile(
-            EProjectileType::BabyBugProjectile,
-            position, { 0.0f,0.0f,0.0f }, { 0.01f, 0.01f,0.01f }, velocity
-        );
+        projectileType = EProjectileType::BabyBugProjectile;
+        constexpr int NumProjectiles = 50;
+        constexpr float AngleStep = 15.0f; // degrees
+        constexpr float DelayStepSeconds = 0.1f;
+        constexpr float Speed = 0.5f;
+
+        float tmp = 0.1f;
+        for (int i = 0; i < NumProjectiles; ++i) {
+            float angleDegrees = i * AngleStep;
+            float angleRadians = angleDegrees * (PI / 180.0f);
+
+            FVector direction = {
+                std::cos(angleRadians),
+                std::sin(angleRadians),
+                0.0f
+            };
+
+            FVector velocity = {
+                direction.x * Speed,
+                direction.y * Speed,
+                direction.z * Speed
+            };
+
+            UProjectile* newProjectile = new UBabyBugProjectile(
+                projectileType,
+                owner,
+                owner->Location,
+                { 0.0f,0.0f,0.0f }, { 0.02f, 0.02f, 0.02f },
+                velocity,
+                tmp * i
+            );
+            Projectiles.push_back(newProjectile);
+        }
         break;
     case EItemType::BeanBug:
-        newProjectile = new UBeanBugProjectile(
-            EProjectileType::BeanBugProjectile,
-            position, { 0.0f,0.0f,0.0f }, { 0.01f, 0.01f,0.01f }, velocity
-        );
+        projectileType = EProjectileType::BeanBugProjectile;
         break;
     default:
-        break;
-    }*/
-
-    /*Projectiles.push_back(newProjectile);*/
+        return; // ÏûòÎ™ªÎêú ÌÉÄÏûÖ
+    }
 }
 
 void UGameManager::CheckCollisions()
 {
-	if (!Player || !Player->bIsAlive) return;
+	UPlayer* player = UObjectManager::Instance().GetPlayer();
+	const auto& enemies = UObjectManager::Instance().GetEnemies();
+	const auto& items = UObjectManager::Instance().GetItems();
+	const auto& projectiles = UObjectManager::Instance().GetProjectiles();
+	if (!player || !player->bIsAlive) return;
 
-    // «√∑π¿ÃæÓ - ¿˚
-	for (UEnemy* enemy : Enemies)
+    // ÌîåÎ†àÏù¥Ïñ¥ - Ï†Å
+	for (const auto& enemy : enemies)
 	{
-		if (enemy && enemy->bIsAlive && Player->CheckCollision(enemy))
+		if (enemy->bIsAlive && player->CheckCollision(enemy.get()))
 		{
-			HandlePlayerEnemyCollision(Player, enemy);
+			HandlePlayerEnemyCollision(player, enemy.get());
 		}
 	}
 
-    // «√∑π¿ÃæÓ - æ∆¿Ã≈€
-    for (UItem* item : Items)
+    // ÌîåÎ†àÏù¥Ïñ¥ - ÏïÑÏù¥ÌÖú
+    for (const auto& item : items)
     {
-		if (item && item->bIsAlive && Player->CheckCollision(item))
+		if (item->bIsAlive && player->CheckCollision(item.get()))
 		{
-			HandlePlayerItemCollision(Player, item);
+			HandlePlayerItemCollision(player, item.get());
 		}
     }
 
-    // ≈ıªÁ√º - ¿˚
-    /*for (auto projectile : Projectiles)
+    // Ìà¨ÏÇ¨Ï≤¥ - Ï†Å
+    for (const auto& projectile : projectiles)
     {
         if (projectile && projectile->bIsAlive)
         {
-            for (auto enemy : Enemies)
+            for (const auto& enemy : enemies)
             {
                 if (enemy && enemy->bIsAlive)
                 {
-                    if (projectile->CheckCollision(enemy))
+                    if (projectile->CheckCollision(enemy.get()))
                     {
-                        HandleProjectileEnemyCollision(projectile, enemy);
+                        HandleProjectileEnemyCollision(projectile.get(), enemy.get());
                     }
                 }
             }
         }
-    }*/
+    }
+}
+
+void UGameManager::HandleProjectileEnemyCollision(UProjectile* projectile, UEnemy* enemy)
+{
+    if (!projectile || !enemy) return;
+    AddScore(10 * Level);
+    projectile->OnCollision(enemy);
+    enemy->OnCollision(projectile);
 }
 
 void UGameManager::HandlePlayerEnemyCollision(UPlayer* player, UEnemy* enemy)
@@ -493,7 +372,7 @@ void UGameManager::HandlePlayerEnemyCollision(UPlayer* player, UEnemy* enemy)
 	player->OnCollision(enemy);
 	enemy->OnCollision(player);
 
-	// ∞‘¿” ø¿πˆ
+	// Í≤åÏûÑ Ïò§Î≤Ñ
     //GameOver();
 }
 
@@ -505,92 +384,6 @@ void UGameManager::HandlePlayerItemCollision(UPlayer* player, UItem* item)
 	item->OnCollision(player);
 }
 
-void UGameManager::RemoveDeadObjects()
-{
-	// ¿˚ ¡¶∞≈
-	Enemies.erase(std::remove_if(Enemies.begin(), Enemies.end(),
-		[](UEnemy* enemy) {
-			if (!enemy->bIsAlive)
-			{
-				delete enemy;
-				return true;
-			}
-			return false;
-		}), Enemies.end());
-
-	// æ∆¿Ã≈€ ¡¶∞≈
-	Items.erase(std::remove_if(Items.begin(), Items.end(),
-		[](UItem* item) {
-			if (!item->bIsAlive)
-			{
-				delete item;
-				return true;
-			}
-			return false;
-		}), Items.end());
-
-	// ≈ıªÁ√º ¡¶∞≈
-	Projectiles.erase(std::remove_if(Projectiles.begin(), Projectiles.end(),
-		[](UProjectile* projectile) {
-			if (!projectile->bIsAlive)
-			{
-				delete projectile;
-				return true;
-			}
-			return false;
-		}), Projectiles.end());
-}
-
-void UGameManager::ClearAllObjects()
-{
-    if (Player)
-    {
-        delete Player;
-        Player = nullptr;
-    }
-
-    for (auto enemy : Enemies) delete enemy;
-    for (auto item : Items) delete item;
-    for (auto projectile : Projectiles) delete projectile;
-
-    Enemies.clear();
-    Items.clear();
-    Projectiles.clear();
-}
-
-void UGameManager::CheckBoundaries()
-{
-    // TODO: «√∑π¿ÃæÓ ∞Ê∞Ë ¡¶«— (Player∑Œ ø≈∞‹æﬂ«‘)
-    if (Player)
-    {
-        float r = Player->Scale.y;
-        Player->Location.x = max(WORLD_LEFT + r, min(WORLD_RIGHT - r, Player->Location.x));
-        Player->Location.y = max(WORLD_BOTTOM + r, min(WORLD_TOP - r, Player->Location.y));
-    }
-
-    // »≠∏È π€ ¿˚ ¡¶∞≈
-    for (auto enemy : Enemies)
-    {
-        if (enemy && IsOutOfWorld(enemy))
-        {
-            enemy->bIsAlive = false;
-        }
-    }
-
-    // »≠∏È π€ ≈ıªÁ√º ¡¶∞≈
-    for (auto projectile : Projectiles)
-    {
-        if (projectile && IsOutOfWorld(projectile))
-        {
-            if (!projectile->GetShouldBounce())
-            {
-                projectile->bIsAlive = false;
-            }
-        }
-    }
-
-}
-
 bool UGameManager::IsOutOfWorld(UGameObject* obj) const
 {
     if (!obj) return true;
@@ -598,10 +391,10 @@ bool UGameManager::IsOutOfWorld(UGameObject* obj) const
     FVector position = obj->Location;
     float radius = obj->Scale.y / 2.0f;
 
-    return (position.x - radius > WORLD_RIGHT ||   // ø¿∏•¬ ¿∏∑Œ øœ¿¸»˜ ≥™∞®
-        position.x + radius < WORLD_LEFT ||    // øﬁ¬ ¿∏∑Œ øœ¿¸»˜ ≥™∞®
-        position.y - radius > WORLD_TOP ||     // ¿ß∑Œ øœ¿¸»˜ ≥™∞®  
-        position.y + radius < WORLD_BOTTOM);   // æ∆∑°∑Œ øœ¿¸»˜ ≥™∞®
+    return (position.x - radius > WORLD_RIGHT ||   // Ïò§Î•∏Ï™ΩÏúºÎ°ú ÏôÑÏ†ÑÌûà ÎÇòÍ∞ê
+        position.x + radius < WORLD_LEFT ||    // ÏôºÏ™ΩÏúºÎ°ú ÏôÑÏ†ÑÌûà ÎÇòÍ∞ê
+        position.y - radius > WORLD_TOP ||     // ÏúÑÎ°ú ÏôÑÏ†ÑÌûà ÎÇòÍ∞ê  
+        position.y + radius < WORLD_BOTTOM);   // ÏïÑÎûòÎ°ú ÏôÑÏ†ÑÌûà ÎÇòÍ∞ê
 }
 
 void UGameManager::AddScore(int points)
@@ -613,41 +406,30 @@ void UGameManager::NextLevel()
 {
     Level++;
     LevelTimer = 0.0f;
-    EnemiesSpawnedThisLevel = 0;
 
-    // ≥≠¿Ãµµ ¡ı∞°
+    // ÎÇúÏù¥ÎèÑ Ï¶ùÍ∞Ä
     UpdateDifficulty();
 }
 
 void UGameManager::UpdateDifficulty()
 {
-    // ∑π∫ßø° µ˚∏• ≥≠¿Ãµµ ¡∂¡§
+    // Î†àÎ≤®Ïóê Îî∞Î•∏ ÎÇúÏù¥ÎèÑ Ï°∞Ï†ï
     CurrentEnemySpawnRate = BaseEnemySpawnRate * std::pow(0.9f, Level - 1);
-    EnemySpeedMultiplier = 1.0f + (Level - 1) * 0.15f;
-    MaxEnemiesPerLevel = 20 + Level * 5;
+    EnemySpeedMultiplier = static_cast<float>(Level);
 
-    // √÷º“/√÷¥Î∞™ ¡¶«—
+    // ÏµúÏÜå/ÏµúÎåÄÍ∞í Ï†úÌïú
     CurrentEnemySpawnRate = max(0.5f, CurrentEnemySpawnRate);
-    EnemySpeedMultiplier = min(3.0f, EnemySpeedMultiplier);
+    EnemySpeedMultiplier = min(7.0f, EnemySpeedMultiplier);
 }
 
 void UGameManager::CheckLevelCompletion()
 {
-    // ¿œ¡§ Ω√∞£¿Ã ¡ˆ≥™∞Ì ∏µÁ ¿˚¿ª √≥ƒ°«ﬂ¿∏∏È ¥Ÿ¿Ω ∑π∫ß
-    if (LevelTimer > 30.0f && Enemies.empty() &&
-        EnemiesSpawnedThisLevel >= MaxEnemiesPerLevel)
+    // ÏùºÏ†ï ÏãúÍ∞ÑÏù¥ ÏßÄÎÇòÎ©¥ Îã§Ïùå Î†àÎ≤®
+    if (LevelTimer > 15.0f)
     {
         NextLevel();
     }
 }
-
-bool UGameManager::ShouldDropItem(UEnemy* enemy)
-{
-    // ¿˚ ≈∏¿‘∞˙ ∑π∫ßø° µ˚∏• µÂ∑” »Æ∑¸
-    float dropChance = 0.1f + Level * 0.02f;
-    return RandomFloat(RandomGen) < dropChance;
-}
-
 
 int UGameManager::SelectItemType()
 {
@@ -655,7 +437,7 @@ int UGameManager::SelectItemType()
     return RandomInt(RandomGen) % itemTypeCount;
 }
 
-std::string UGameManager::ItemTypeToString(EItemType itemType)
+std::string UGameManager::ItemTypeToString(EItemType itemType) const
 {
     switch (itemType)
     {
@@ -672,15 +454,18 @@ std::string UGameManager::ItemTypeToString(EItemType itemType)
     }
 }
 
-int UGameManager::GetTotalObjectCount() const
+std::string UGameManager::ProjectileTypeToString(EProjectileType type) const
 {
-    return 1 + Enemies.size() + Items.size()/* + Projectiles.size()*/;
-}
-
-void UGameManager::GetObjectCounts(int& enemies, int& items, int& projectiles, int& effects) const
-{
-    enemies = Enemies.size();
-    items = Items.size();
-    /*projectiles = Projectiles.size();
-    effects = Effects.size();*/
+    switch (type)
+    {
+    case EProjectileType::FlowerShieldProjectile: 
+        return "FlowerShieldProjectile";
+    case EProjectileType::BeeMisileProjectile: 
+        return "BeeMisileProjectile";
+    case EProjectileType::BabyBugProjectile: 
+        return "BabyBugProjectile";
+    case EProjectileType::BeanBugProjectile: 
+        return "BeanBugProjectile";
+    default: return "Unknown";
+    }
 }
