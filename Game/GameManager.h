@@ -68,7 +68,7 @@ public:
     void CheckCollisions();
     void HandlePlayerEnemyCollision(UPlayer* player, UEnemy* enemy);
     void HandlePlayerItemCollision(UPlayer* player, UItem* item);
-    //void HandleProjectileEnemyCollision(UProjectile* projectile, UEnemy* enemy);
+    void HandleProjectileEnemyCollision(UProjectile* projectile, UEnemy* enemy);
 
     // 게임 로직
     void AddScore(int points);

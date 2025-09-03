@@ -317,23 +317,24 @@ void UGameManager::CheckCollisions()
     }
 
     // 투사체 - 적
-    for (auto projectile : Projectiles)
+    for (const auto& projectile : projectiles)
     {
         if (projectile && projectile->bIsAlive)
         {
-            for (auto enemy : Enemies)
+            for (const auto& enemy : enemies)
             {
                 if (enemy && enemy->bIsAlive)
                 {
-                    if (projectile->CheckCollision(enemy))
+                    if (projectile->CheckCollision(enemy.get()))
                     {
-                        HandleProjectileEnemyCollision(projectile, enemy);
+                        HandleProjectileEnemyCollision(projectile.get(), enemy.get());
                     }
                 }
             }
         }
     }
 }
+
 void UGameManager::HandleProjectileEnemyCollision(UProjectile* projectile, UEnemy* enemy)
 {
     if (!projectile || !enemy) return;
@@ -341,6 +342,7 @@ void UGameManager::HandleProjectileEnemyCollision(UProjectile* projectile, UEnem
     projectile->OnCollision(enemy);
     enemy->OnCollision(projectile);
 }
+
 void UGameManager::HandlePlayerEnemyCollision(UPlayer* player, UEnemy* enemy)
 {
 	if (!player || !enemy) return;

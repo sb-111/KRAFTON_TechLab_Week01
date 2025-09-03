@@ -82,7 +82,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
     UTimeManager::Instance().Initialize();
 
 	// 오브젝트 매니저 초기화
-	UObjectManager::Instance().Initialize(200, 50, 50);
+	UObjectManager::Instance().Initialize(100, 50, 50);
 
     bool bIsExit = false;
 
