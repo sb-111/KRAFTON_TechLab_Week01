@@ -7,172 +7,6 @@
 #include "Primitive.h"
 #include "UPlayer.h"
 
-
-// 동적 공 관리를 위한 전역 변수들
-UPrimitive** PrimitiveList = nullptr;  // 동적 배열
-int CurrentBallCount = 0;              // 현재 공 개수
-int MaxBallCapacity = 0;               // 현재 배열 크기
-int TargetBallCount = 1;
-
-//void CreateBall()
-//{
-//    // 배열 크기 확장이 필요한 경우
-//    if (CurrentBallCount >= MaxBallCapacity)
-//    {
-//        int newCapacity = MaxBallCapacity == 0 ? 10 : MaxBallCapacity * 2;
-//
-//        UPrimitive** newList = new UPrimitive * [newCapacity];
-//
-//        // 기존 데이터 복사
-//        for (int i = 0; i < CurrentBallCount; i++)
-//        {
-//            newList[i] = PrimitiveList[i];
-//        }
-//
-//        // 기존 배열 삭제
-//        delete[] PrimitiveList;
-//        PrimitiveList = newList;
-//        MaxBallCapacity = newCapacity;
-//    }
-//
-//
-//    // 임의의 크기 설정 (0.01f ~ 0.08f)
-//    float randomRadius = 0.02f + ((float)(rand() % 6)) * 0.01f;
-//    newBall->SetRadius(randomRadius);
-//
-//    // 임의의 위치 설정 (-0.8f ~ 0.8f)
-//    newBall->Location.x = ((float)(rand() % 160 - 80)) * 0.01f;
-//    newBall->Location.y = ((float)(rand() % 160 - 80)) * 0.01f;
-//    newBall->Location.z = 0.0f;
-//
-//    // 임의의 속도 설정
-//    const float maxSpeed = 0.001f;
-//    newBall->Velocity.x = ((float)(rand() % 100 - 50)) * maxSpeed * 0.01f;
-//    newBall->Velocity.y = ((float)(rand() % 100 - 50)) * maxSpeed * 0.01f;
-//    newBall->Velocity.z = 0.0f;
-//
-//    // 배열에 추가
-//    PrimitiveList[CurrentBallCount] = newBall;
-//    CurrentBallCount++;
-//}
-
-// 임의의 공 삭제 함수
-void DeleteRandomBall()
-{
-    if (CurrentBallCount <= 0) return;
-
-    // 임의의 인덱스 선택
-    int randomIndex = rand() % CurrentBallCount;
-
-    // 해당 공 삭제
-    delete PrimitiveList[randomIndex];
-
-    // 배열 재정렬 (빈 공간 제거)
-    for (int i = randomIndex; i < CurrentBallCount - 1; i++)
-    {
-        PrimitiveList[i] = PrimitiveList[i + 1];
-    }
-
-    CurrentBallCount--;
-}
-
-// 원하는 개수만큼 공 조정
-void SetBallCount(int targetCount)
-{
-    while (CurrentBallCount < targetCount)
-    {
-        //CreateBall();
-    }
-    while (CurrentBallCount > targetCount)
-    {
-        DeleteRandomBall();
-    }
-}
-
-// 모든 공과 배열 정리
-void CleanupBalls()
-{
-    // 모든 공 삭제
-    for (int i = 0; i < CurrentBallCount; i++)
-    {
-        delete PrimitiveList[i];
-    }
-
-    // 배열 삭제
-    delete[] PrimitiveList;
-    PrimitiveList = nullptr;
-    CurrentBallCount = 0;
-    MaxBallCapacity = 0;
-}
-
-//void HandleBallCollision(UBall* ball1, UBall* ball2)
-//{
-//    // 충돌 벡터 계산
-//    float dx = ball2->Location.x - ball1->Location.x;
-//    float dy = ball2->Location.y - ball1->Location.y;
-//    float dz = ball2->Location.z - ball1->Location.z;
-//    float distance = static_cast<float>(sqrt(dx * dx + dy * dy + dz * dz));
-//
-//    if (distance == 0) return; // 같은 위치 방지
-//
-//    // 정규화된 충돌 법선
-//    float nx = dx / distance;
-//    float ny = dy / distance;
-//    float nz = dz / distance;
-//
-//    // 겹침 해결 (질량 비율 기반)
-//    float overlap = (ball1->Radius + ball2->Radius) - distance;
-//    if (overlap > 0)
-//    {
-//        float totalMass = ball1->Mass + ball2->Mass;
-//        float separation1 = overlap * (ball2->Mass / totalMass);
-//        float separation2 = overlap * (ball1->Mass / totalMass);
-//
-//        ball1->Location.x -= separation1 * nx;
-//        ball1->Location.y -= separation1 * ny;
-//        ball1->Location.z -= separation1 * nz;
-//
-//        ball2->Location.x += separation2 * nx;
-//        ball2->Location.y += separation2 * ny;
-//        ball2->Location.z += separation2 * nz;
-//    }
-//
-//    // 속도를 법선/접선 성분으로 분해
-//    // Ball1의 법선/접선 속도 성분
-//    float v1n = ball1->Velocity.x * nx + ball1->Velocity.y * ny + ball1->Velocity.z * nz; // 법선 성분
-//    float v1tx = ball1->Velocity.x - v1n * nx; // 접선 성분 X
-//    float v1ty = ball1->Velocity.y - v1n * ny; // 접선 성분 Y
-//    float v1tz = ball1->Velocity.z - v1n * nz; // 접선 성분 Z
-//
-//    // Ball2의 법선/접선 속도 성분
-//    float v2n = ball2->Velocity.x * nx + ball2->Velocity.y * ny + ball2->Velocity.z * nz; // 법선 성분
-//    float v2tx = ball2->Velocity.x - v2n * nx; // 접선 성분 X
-//    float v2ty = ball2->Velocity.y - v2n * ny; // 접선 성분 Y
-//    float v2tz = ball2->Velocity.z - v2n * nz; // 접선 성분 Z
-//
-//    // 이미 분리되고 있다면 충돌 처리 안 함
-//    if (v2n - v1n >= 0) return;
-//
-//    // 탄성 충돌 공식 (법선 방향만)
-//    float m1 = ball1->Mass;
-//    float m2 = ball2->Mass;
-//
-//    // 1차원 탄성 충돌 공식 적용
-//    float v1n_new = ((m1 - m2) * v1n + 2 * m2 * v2n) / (m1 + m2);
-//    float v2n_new = ((m2 - m1) * v2n + 2 * m1 * v1n) / (m1 + m2);
-//
-//    // 최종 속도 계산 (법선 + 접선)
-//    // Ball1 최종 속도
-//    ball1->Velocity.x = v1n_new * nx + v1tx;
-//    ball1->Velocity.y = v1n_new * ny + v1ty;
-//    ball1->Velocity.z = v1n_new * nz + v1tz;
-//
-//    // Ball2 최종 속도
-//    ball2->Velocity.x = v2n_new * nx + v2tx;
-//    ball2->Velocity.y = v2n_new * ny + v2ty;
-//    ball2->Velocity.z = v2n_new * nz + v2tz;
-//}
-
 extern LRESULT ImGui_ImplWin32_WndProcHandler(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam);
 
 // 각종 메시지를 처리할 함수
@@ -237,8 +71,11 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
     UINT numVerticesSphere = sizeof(sphere_vertices) / sizeof(FVertexSimple);
     ID3D11Buffer* vertexBufferSphere = renderer.CreateVertexBuffer(sphere_vertices, sizeof(sphere_vertices));
 
+    UINT numVerticesCube = sizeof(cube_texture_vertices) / sizeof(FVertexTexture);
+    ID3D11Buffer* vertexBufferCube = renderer.CreateVertexBuffer(cube_texture_vertices, sizeof(cube_texture_vertices));
+
 	// 게임 매니저 초기화
-	UGameManager::Instance().Initialize(vertexBufferSphere, numVerticesSphere);
+	UGameManager::Instance().Initialize(vertexBufferCube, numVerticesCube);
 
     // 타이머 초기화
     UTimeManager::Instance().Initialize();
@@ -297,7 +134,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
     ImGui::DestroyContext();
 
     // D3D11 소멸 시키는 함수를 호출합니다.
-    renderer.ReleaseVertexBuffer(vertexBufferSphere);
+    renderer.ReleaseVertexBuffer(vertexBufferCube);
     renderer.ReleaseConstantBuffer();
     renderer.ReleaseShader();
     renderer.Release();

@@ -178,7 +178,7 @@ void URenderer::CreateShader()
 
     Device->CreateInputLayout(layout, ARRAYSIZE(layout), vertexshaderCSO->GetBufferPointer(), vertexshaderCSO->GetBufferSize(), &SimpleInputLayout);
 
-    Stride = sizeof(FVertexSimple);
+    Stride = sizeof(FVertexTexture);
 
     vertexshaderCSO->Release();
     pixelshaderCSO->Release();
@@ -259,6 +259,8 @@ ID3D11Buffer* URenderer::CreateVertexBuffer(FVertexSimple* vertices, UINT byteWi
 
     Device->CreateBuffer(&vertexbufferdesc, &vertexbufferSRD, &vertexBuffer);
 
+
+    CreateTextrues();
     return vertexBuffer;
 }
 
@@ -387,5 +389,9 @@ void URenderer::UpdateTexture(ID3D11ShaderResourceView* Texture)
     if (Texture)
     {
         DeviceContext->PSSetShaderResources(0, 1, &Texture);
+    }
+    else
+    {
+        DeviceContext->PSSetShaderResources(0, 1, &Textures["Player"]);
     }
 }
