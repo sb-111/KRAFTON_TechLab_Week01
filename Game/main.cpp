@@ -1,195 +1,15 @@
 #include "pch.h"
+#include "GameManager.h"
 #include "TimeManager.h"
 #include "InputManager.h"
 #include "Renderer.h"
 #include "Sphere.h"
 #include "Primitive.h"
 #include "UPlayer.h"
-#include "UEnemy.h"
-#include "UObjectManager.h"
-
-#include <cmath>
-
-// µ¿Àû °ø °ü¸®¸¦ À§ÇÑ Àü¿ª º¯¼öµé
-UPrimitive** PrimitiveList = nullptr;  // µ¿Àû ¹è¿­
-int CurrentBallCount = 0;              // ÇöÀç °ø °³¼ö
-int MaxBallCapacity = 0;               // ÇöÀç ¹è¿­ Å©±â
-int TargetBallCount = 1;
-
-UObjectManager& ObjectManager = UObjectManager::Instance();
-
-//void CreateBall()
-//{
-//    // ¹è¿­ Å©±â È®ÀåÀÌ ÇÊ¿äÇÑ °æ¿ì
-//    if (CurrentBallCount >= MaxBallCapacity)
-//    {
-//        int newCapacity = MaxBallCapacity == 0 ? 10 : MaxBallCapacity * 2;
-//
-//        UPrimitive** newList = new UPrimitive * [newCapacity];
-//
-//        // ±âÁ¸ µ¥ÀÌÅÍ º¹»ç
-//        for (int i = 0; i < CurrentBallCount; i++)
-//        {
-//            newList[i] = PrimitiveList[i];
-//        }
-//
-//        // ±âÁ¸ ¹è¿­ »èÁ¦
-//        delete[] PrimitiveList;
-//        PrimitiveList = newList;
-//        MaxBallCapacity = newCapacity;
-//    }
-//
-//
-//    // ÀÓÀÇÀÇ Å©±â ¼³Á¤ (0.01f ~ 0.08f)
-//    float randomRadius = 0.02f + ((float)(rand() % 6)) * 0.01f;
-//    newBall->SetRadius(randomRadius);
-//
-//    // ÀÓÀÇÀÇ À§Ä¡ ¼³Á¤ (-0.8f ~ 0.8f)
-//    newBall->Location.x = ((float)(rand() % 160 - 80)) * 0.01f;
-//    newBall->Location.y = ((float)(rand() % 160 - 80)) * 0.01f;
-//    newBall->Location.z = 0.0f;
-//
-//    // ÀÓÀÇÀÇ ¼Óµµ ¼³Á¤
-//    const float maxSpeed = 0.001f;
-//    newBall->Velocity.x = ((float)(rand() % 100 - 50)) * maxSpeed * 0.01f;
-//    newBall->Velocity.y = ((float)(rand() % 100 - 50)) * maxSpeed * 0.01f;
-//    newBall->Velocity.z = 0.0f;
-//
-//    // ¹è¿­¿¡ Ãß°¡
-//    PrimitiveList[CurrentBallCount] = newBall;
-//    CurrentBallCount++;
-//}
-
-// ÁÂ»ó´Ü(0,0) ÇÈ¼¿ ±âÁØ, 1024x1024 ½ºÅ©¸° ¡æ ¿ùµå(-1..+1)
-inline FVector PixelToWorld(int px, int py, int W, int H)
-{
-    float nx = (static_cast<float>(px) / (W * 0.5f)) - 1.0f; // 0..W ¡æ -1..+1
-    float ny = 1.0f - (static_cast<float>(py) / (H * 0.5f)); // 0..H(top¡ædown) ¡æ +1..-1
-    return FVector{ nx, ny, 0.0f };
-}
-
-// ÀÓÀÇÀÇ °ø »èÁ¦ ÇÔ¼ö
-void DeleteRandomBall()
-{
-    if (CurrentBallCount <= 0) return;
-
-    // ÀÓÀÇÀÇ ÀÎµ¦½º ¼±ÅÃ
-    int randomIndex = rand() % CurrentBallCount;
-
-    // ÇØ´ç °ø »èÁ¦
-    delete PrimitiveList[randomIndex];
-
-    // ¹è¿­ ÀçÁ¤·Ä (ºó °ø°£ Á¦°Å)
-    for (int i = randomIndex; i < CurrentBallCount - 1; i++)
-    {
-        PrimitiveList[i] = PrimitiveList[i + 1];
-    }
-
-    CurrentBallCount--;
-}
-
-// ¿øÇÏ´Â °³¼ö¸¸Å­ °ø Á¶Á¤
-void SetBallCount(int targetCount)
-{
-    while (CurrentBallCount < targetCount)
-    {
-        //CreateBall();
-    }
-    while (CurrentBallCount > targetCount)
-    {
-        DeleteRandomBall();
-    }
-}
-
-// ¸ğµç °ø°ú ¹è¿­ Á¤¸®
-void CleanupBalls()
-{
-    // ¸ğµç °ø »èÁ¦
-    for (int i = 0; i < CurrentBallCount; i++)
-    {
-        delete PrimitiveList[i];
-    }
-
-    // ¹è¿­ »èÁ¦
-    delete[] PrimitiveList;
-    PrimitiveList = nullptr;
-    CurrentBallCount = 0;
-    MaxBallCapacity = 0;
-}
-
-//void HandleBallCollision(UBall* ball1, UBall* ball2)
-//{
-//    // Ãæµ¹ º¤ÅÍ °è»ê
-//    float dx = ball2->Location.x - ball1->Location.x;
-//    float dy = ball2->Location.y - ball1->Location.y;
-//    float dz = ball2->Location.z - ball1->Location.z;
-//    float distance = static_cast<float>(sqrt(dx * dx + dy * dy + dz * dz));
-//
-//    if (distance == 0) return; // °°Àº À§Ä¡ ¹æÁö
-//
-//    // Á¤±ÔÈ­µÈ Ãæµ¹ ¹ı¼±
-//    float nx = dx / distance;
-//    float ny = dy / distance;
-//    float nz = dz / distance;
-//
-//    // °ãÄ§ ÇØ°á (Áú·® ºñÀ² ±â¹İ)
-//    float overlap = (ball1->Radius + ball2->Radius) - distance;
-//    if (overlap > 0)
-//    {
-//        float totalMass = ball1->Mass + ball2->Mass;
-//        float separation1 = overlap * (ball2->Mass / totalMass);
-//        float separation2 = overlap * (ball1->Mass / totalMass);
-//
-//        ball1->Location.x -= separation1 * nx;
-//        ball1->Location.y -= separation1 * ny;
-//        ball1->Location.z -= separation1 * nz;
-//
-//        ball2->Location.x += separation2 * nx;
-//        ball2->Location.y += separation2 * ny;
-//        ball2->Location.z += separation2 * nz;
-//    }
-//
-//    // ¼Óµµ¸¦ ¹ı¼±/Á¢¼± ¼ººĞÀ¸·Î ºĞÇØ
-//    // Ball1ÀÇ ¹ı¼±/Á¢¼± ¼Óµµ ¼ººĞ
-//    float v1n = ball1->Velocity.x * nx + ball1->Velocity.y * ny + ball1->Velocity.z * nz; // ¹ı¼± ¼ººĞ
-//    float v1tx = ball1->Velocity.x - v1n * nx; // Á¢¼± ¼ººĞ X
-//    float v1ty = ball1->Velocity.y - v1n * ny; // Á¢¼± ¼ººĞ Y
-//    float v1tz = ball1->Velocity.z - v1n * nz; // Á¢¼± ¼ººĞ Z
-//
-//    // Ball2ÀÇ ¹ı¼±/Á¢¼± ¼Óµµ ¼ººĞ
-//    float v2n = ball2->Velocity.x * nx + ball2->Velocity.y * ny + ball2->Velocity.z * nz; // ¹ı¼± ¼ººĞ
-//    float v2tx = ball2->Velocity.x - v2n * nx; // Á¢¼± ¼ººĞ X
-//    float v2ty = ball2->Velocity.y - v2n * ny; // Á¢¼± ¼ººĞ Y
-//    float v2tz = ball2->Velocity.z - v2n * nz; // Á¢¼± ¼ººĞ Z
-//
-//    // ÀÌ¹Ì ºĞ¸®µÇ°í ÀÖ´Ù¸é Ãæµ¹ Ã³¸® ¾È ÇÔ
-//    if (v2n - v1n >= 0) return;
-//
-//    // Åº¼º Ãæµ¹ °ø½Ä (¹ı¼± ¹æÇâ¸¸)
-//    float m1 = ball1->Mass;
-//    float m2 = ball2->Mass;
-//
-//    // 1Â÷¿ø Åº¼º Ãæµ¹ °ø½Ä Àû¿ë
-//    float v1n_new = ((m1 - m2) * v1n + 2 * m2 * v2n) / (m1 + m2);
-//    float v2n_new = ((m2 - m1) * v2n + 2 * m1 * v1n) / (m1 + m2);
-//
-//    // ÃÖÁ¾ ¼Óµµ °è»ê (¹ı¼± + Á¢¼±)
-//    // Ball1 ÃÖÁ¾ ¼Óµµ
-//    ball1->Velocity.x = v1n_new * nx + v1tx;
-//    ball1->Velocity.y = v1n_new * ny + v1ty;
-//    ball1->Velocity.z = v1n_new * nz + v1tz;
-//
-//    // Ball2 ÃÖÁ¾ ¼Óµµ
-//    ball2->Velocity.x = v2n_new * nx + v2tx;
-//    ball2->Velocity.y = v2n_new * ny + v2ty;
-//    ball2->Velocity.z = v2n_new * nz + v2tz;
-//}
-
-
 
 extern LRESULT ImGui_ImplWin32_WndProcHandler(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam);
 
-// °¢Á¾ ¸Ş½ÃÁö¸¦ Ã³¸®ÇÒ ÇÔ¼ö
+// ê°ì¢… ë©”ì‹œì§€ë¥¼ ì²˜ë¦¬í•  í•¨ìˆ˜
 LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
 {
     if (ImGui_ImplWin32_WndProcHandler(hWnd, message, wParam, lParam))
@@ -200,10 +20,10 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
     switch (message)
     {
     case WM_KEYDOWN:
-        UInputManager::Instance().SetKeyState(wParam, true);
+        UInputManager::Instance().SetKeyState(static_cast<int>(wParam), true);
         break;
     case WM_KEYUP:
-        UInputManager::Instance().SetKeyState(wParam, false);
+        UInputManager::Instance().SetKeyState(static_cast<int>(wParam), false);
         break;
     case WM_DESTROY:
         // Signal that the app should quit
@@ -218,35 +38,30 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
 
 int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine, int nShowCmd)
 {
-    // À©µµ¿ì Å¬·¡½º ÀÌ¸§
+    // ìœˆë„ìš° í´ë˜ìŠ¤ ì´ë¦„
     WCHAR WindowClass[] = L"JungleWindowClass";
 
-    // À©µµ¿ì Å¸ÀÌÆ²¹Ù¿¡ Ç¥½ÃµÉ ÀÌ¸§
+    // ìœˆë„ìš° íƒ€ì´í‹€ë°”ì— í‘œì‹œë  ì´ë¦„
     WCHAR Title[] = L"Game Tech Lab";
 
-    // °¢Á¾ ¸Ş½ÃÁö¸¦ Ã³¸®ÇÒ ÇÔ¼öÀÎ WndProcÀÇ ÇÔ¼ö Æ÷ÀÎÅÍ¸¦ WindowClass ±¸Á¶Ã¼¿¡ ³Ö´Â´Ù.
+    // ê°ì¢… ë©”ì‹œì§€ë¥¼ ì²˜ë¦¬í•  í•¨ìˆ˜ì¸ WndProcì˜ í•¨ìˆ˜ í¬ì¸í„°ë¥¼ WindowClass êµ¬ì¡°ì²´ì— ë„£ëŠ”ë‹¤.
     WNDCLASSW wndclass = { 0, WndProc, 0, 0, 0, 0, 0, 0, 0, WindowClass };
 
-    // À©µµ¿ì Å¬·¡½º µî·Ï
+    // ìœˆë„ìš° í´ë˜ìŠ¤ ë“±ë¡
     RegisterClassW(&wndclass);
 
-    // 1024 x 1024 Å©±â¿¡ À©µµ¿ì »ı¼º
+    // 1024 x 1024 í¬ê¸°ì— ìœˆë„ìš° ìƒì„±
     HWND hWnd = CreateWindowExW(0, WindowClass, Title, WS_POPUP | WS_VISIBLE | WS_OVERLAPPEDWINDOW,
         CW_USEDEFAULT, CW_USEDEFAULT, 1024, 1024,
         nullptr, nullptr, hInstance, nullptr);
 
-    // °¢Á¾ »ı¼ºÇÏ´Â ÄÚµå¸¦ ¿©±â¿¡ Ãß°¡ÇÕ´Ï´Ù.
-    // Renderer Class¸¦ »ı¼ºÇÕ´Ï´Ù.
+    // Renderer Classë¥¼ ìƒì„±í•©ë‹ˆë‹¤.
     URenderer renderer;
-
-    // D3D11 »ı¼ºÇÏ´Â ÇÔ¼ö¸¦ È£ÃâÇÕ´Ï´Ù.
     renderer.Create(hWnd);
-
-    // ·»´õ·¯ »ı¼º Á÷ÈÄ¿¡ ½¦ÀÌ´õ¸¦ »ı¼ºÇÏ´Â ÇÔ¼ö¸¦ È£ÃâÇÕ´Ï´Ù.
     renderer.CreateShader();
     renderer.CreateConstantBuffer();
 
-    // ImGui¸¦ »ı¼ºÇÕ´Ï´Ù.
+    // ImGuië¥¼ ìƒì„±
     IMGUI_CHECKVERSION();
     ImGui::CreateContext();
     ImGuiIO& io = ImGui::GetIO();
@@ -256,87 +71,23 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
     UINT numVerticesSphere = sizeof(sphere_vertices) / sizeof(FVertexSimple);
     ID3D11Buffer* vertexBufferSphere = renderer.CreateVertexBuffer(sphere_vertices, sizeof(sphere_vertices));
 
-    bool bIsExit = false;
+    UINT numVerticesCube = sizeof(cube_texture_vertices) / sizeof(FVertexTexture);
+    ID3D11Buffer* vertexBufferCube = renderer.CreateVertexBuffer(cube_texture_vertices, sizeof(cube_texture_vertices));
 
-    // FPS Á¦ÇÑÀ» À§ÇÑ ¼³Á¤
-    const int targetFPS = 60;
-    const double targetFrameTime = 1000.0 / targetFPS; // ÇÑ ÇÁ·¹ÀÓÀÇ ¸ñÇ¥ ½Ã°£ (¹Ğ¸®ÃÊ ´ÜÀ§)
+	// ê²Œì„ ë§¤ë‹ˆì € ì´ˆê¸°í™”
+	UGameManager::Instance().Initialize(vertexBufferCube, numVerticesCube);
 
-    // Å¸ÀÌ¸Ó ÃÊ±âÈ­
+    // íƒ€ì´ë¨¸ ì´ˆê¸°í™”
     UTimeManager::Instance().Initialize();
-    LARGE_INTEGER frequency;
-    QueryPerformanceFrequency(&frequency);
 
-    LARGE_INTEGER startTime, endTime;
-    double elapsedTime = 0.0;
-
-    // ÇÃ·¹ÀÌ¾î »ı¼º
-    /*FVector playerPosition = { 0.0f,0.0f,0.0f };
-    FVector playerRotation = { 0.0f, 0.0f, 0.0f };
-    FVector playerScale = { 0.05f, 0.05f, 0.05f };
-
-    UPlayer* player= new UPlayer(playerPosition, playerRotation, playerScale);*/
-
-    FVector playerPosition = { 0.0f,0.0f,0.0f };
-    ObjectManager.Initialize(/*enemyPoolSize=*/256, /*itemPoolSize=*/8);
-    ObjectManager.SpawnPlayer(playerPosition);
-
-    //int enemyCount = 10;
-    //UEnemy** enemyList = new UEnemy*[enemyCount];
-
-    const int WINDOW_W = 1024, WINDOW_H = 1024;
-    const int WINDOW_M = 32;
-    const int enemyCount = 100;
-    double enemyTimer = 0.0;
-    double enemyzz = 1.0;
-
-    for (int i = 0; i < enemyCount; i++) 
-    {
-        int enemySpawnX = std::rand() % WINDOW_W;
-        int enemySpawnY = -(std::rand() % 101);
-        FVector enemySpawnPos = PixelToWorld(enemySpawnX, enemySpawnY, WINDOW_W, WINDOW_H);
-
-        const int itemSpawnX = WINDOW_M + (std::rand() % (WINDOW_W - 2 * WINDOW_M));
-        const int itemSpawnY = WINDOW_M + (std::rand() % (WINDOW_H - 2 * WINDOW_M));
-        FVector itemSpawnPos = PixelToWorld(itemSpawnX, itemSpawnY, WINDOW_W, WINDOW_H);
-
-        ObjectManager.SpawnEnemy(enemySpawnPos);
-        ObjectManager.SpawnItem(EItem::BeanBug, itemSpawnPos);
-    }
-
-    //for (int i = 0; i < enemyCount; i++)
-    //{
-    //    int spawnX = std::rand() % 1024;
-    //    int spawnY = -(std::rand() % 101);
-
-    //    FVector spawnPos = PixelToWorld(spawnX, spawnY, 1024, 1024);
-    //    //FVector playerPosNow = player->Location;
-    //    FVector playerPosNow = FVector{ 0.0f,0.0f,0.0f };
-    //    FVector dir = NormalizeSafe(FVector{
-    //        playerPosNow.x - spawnPos.x,
-    //        playerPosNow.y - spawnPos.y,
-    //        playerPosNow.z - spawnPos.z
-    //    });
-
-    //    const float ENEMY_SPEED = 0.35f;
-    //    FVector vel = FVector{ dir.x * ENEMY_SPEED, dir.y * ENEMY_SPEED, 0.0f };
-
-    //    enemyList[i] = new UEnemy(spawnPos, vel);
-    //    enemyList[i]->Scale = { 0.03f, 0.03f, 0.03f };
-    //}
-
-    // Main Loop (Quit Message°¡ µé¾î¿À±â Àü±îÁö ¾Æ·¡ Loop¸¦ ¹«ÇÑÈ÷ ½ÇÇàÇÏ°Ô µÊ)
     while (bIsExit == false)
     {
         MSG msg;
 
-        // Ã³¸®ÇÒ ¸Ş½ÃÁö°¡ ´õ ÀÌ»ó ¾øÀ»¶§ ±îÁö ¼öÇà
         while (PeekMessage(&msg, nullptr, 0, 0, PM_REMOVE))
         {
-            // Å° ÀÔ·Â ¸Ş½ÃÁö¸¦ ¹ø¿ª
             TranslateMessage(&msg);
 
-            // ¸Ş½ÃÁö¸¦ ÀûÀıÇÑ À©µµ¿ì ÇÁ·Î½ÃÀú¿¡ Àü´Ş, ¸Ş½ÃÁö°¡ À§¿¡¼­ µî·ÏÇÑ WndProc À¸·Î Àü´ŞµÊ
             DispatchMessage(&msg);
 
             if (msg.message == WM_QUIT)
@@ -347,89 +98,18 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
         }
 
         ////////////////////////////////////////////
-        // ¸Å¹ø ½ÇÇàµÇ´Â ÄÚµå¸¦ ¿©±â¿¡ Ãß°¡ÇÕ´Ï´Ù.
-        UTimeManager::Instance().Update();
-        UInputManager::Instance().Update();
-
-        // ÁØºñ ÀÛ¾÷
-        renderer.Prepare();
-        renderer.PrepareShader();
-
-        /*player->Update(UTimeManager::Instance().GetDeltaTime());
-        player->CalculateWorldMatrix();
-        player->Render(&renderer, vertexBufferSphere, numVerticesSphere);*/
-
-        const float dt = static_cast<float>(UTimeManager::Instance().GetDeltaTime());
-        ObjectManager.UpdateAllObjects(dt);
-        ObjectManager.RenderAllObjects(&renderer, vertexBufferSphere, numVerticesSphere);
-
+        // ë§¤ë²ˆ ì‹¤í–‰ë˜ëŠ” ì½”ë“œë¥¼ ì—¬ê¸°ì— ì¶”ê°€í•©ë‹ˆë‹¤.
         
-        enemyTimer += UTimeManager::Instance().GetDeltaTime();
-        if (enemyTimer > enemyzz)
-        {
-            for (int i = 0; i < enemyCount; i++)
-            {
-                int spawnX = std::rand() % WINDOW_W;
-                int spawnY = -(std::rand() % 101);
-
-                FVector spawnPos = PixelToWorld(spawnX, spawnY, WINDOW_W, WINDOW_H);
-                ObjectManager.SpawnEnemy(spawnPos);
-            }
-            enemyTimer = 0.0;
-        }
-        
-
-        // Àû ·»´õ¸µ
-        /*for (int i = 0; i < enemyCount; i++)
-        {
-            UEnemy* enemy = enemyList[i];
-
-            enemy->Update(UTimeManager::Instance().GetDeltaTime());
-            enemy->CalculateWorldMatrix();
-            enemy->Render(&renderer, vertexBufferSphere, numVerticesSphere);
-        }*/
-        // ¸ğµç °ø 
-        // ·»´õ¸µ
-        //for (int i = 0; i < CurrentBallCount; i++)
-        //{
-        //    if (PrimitiveList[i])
-        //    {
-        //        UBall* ball = static_cast<UBall*>(PrimitiveList[i]);
-
-        //        // °¢ °øÀÇ À§Ä¡¿Í Å©±â·Î ¿ÀÇÁ¼Â°ú ½ºÄÉÀÏ ¼³Á¤
-        //        float scale = ball->Radius;
-        //        renderer.UpdateConstant(ball->Location, scale);
-        //        renderer.UpdateTexture(nullptr);
-        //        renderer.RenderPrimitive(vertexBufferSphere, numVerticesSphere);
-        //    }
-        //}
+        UGameManager::Instance().Update();
 
         ImGui_ImplDX11_NewFrame();
         ImGui_ImplWin32_NewFrame();
         ImGui::NewFrame();
 
-        // ÀÌÈÄ ImGui UI ÄÁÆ®·Ñ Ãß°¡´Â ImGui::NewFrame()°ú ImGui::Render() »çÀÌÀÎ ¿©±â¿¡ À§Ä¡ÇÕ´Ï´Ù.
         ImGui::Begin("Jungle Property Window");
         ////////////////////////////////////
 
         ImGui::Text("Hello Jungle World!");
-        ImGui::Separator();
-
-
-        ImGui::Separator();
-
-        // °ø °³¼ö ÀÔ·ÂÃ¢
-        ImGui::InputInt("Number of Balls", &TargetBallCount);
-        if (TargetBallCount < 1) TargetBallCount = 1;
-
-        ObjectManager.DebugDrawInfo();
-
-        // °ø °³¼ö Àû¿ë
-        /*if (TargetBallCount != CurrentBallCount)
-        {
-            SetBallCount(TargetBallCount);
-        }*/
-        ImGui::Separator();
 
         ////////////////////////////////////
         ImGui::End();
@@ -437,27 +117,17 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
         ImGui::Render();
         ImGui_ImplDX11_RenderDrawData(ImGui::GetDrawData());
 
-        // ´Ù ±×·ÈÀ¸¸é ¹öÆÛ¸¦ ±³È¯
-        renderer.SwapBuffer();
+		UGameManager::Instance().EndRender(&renderer);
         ////////////////////////////////////////////
     }
 
-    // ¼Ò¸êÇÏ´Â ÄÚµå¸¦ ¿©±â¿¡ Ãß°¡ÇÕ´Ï´Ù.
+    // ì†Œë©¸í•˜ëŠ” ì½”ë“œë¥¼ ì—¬ê¸°ì— ì¶”ê°€í•©ë‹ˆë‹¤.
     ImGui_ImplDX11_Shutdown();
     ImGui_ImplWin32_Shutdown();
     ImGui::DestroyContext();
 
-    CleanupBalls();
-
-   /* for (int i = 0; i < enemyCount; i++)
-    {
-        delete enemyList[i];
-    }
-    delete[] enemyList;*/
-
-    // D3D11 ¼Ò¸ê ½ÃÅ°´Â ÇÔ¼ö¸¦ È£ÃâÇÕ´Ï´Ù.
-    renderer.ReleaseVertexBuffer(vertexBufferSphere);
-
+    // D3D11 ì†Œë©¸ ì‹œí‚¤ëŠ” í•¨ìˆ˜ë¥¼ í˜¸ì¶œí•©ë‹ˆë‹¤.
+    renderer.ReleaseVertexBuffer(vertexBufferCube);
     renderer.ReleaseConstantBuffer();
     renderer.ReleaseShader();
     renderer.Release();

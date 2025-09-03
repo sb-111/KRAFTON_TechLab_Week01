@@ -11,4 +11,5 @@ public:
 	virtual void OnCollision(UGameObject* other) override;
 	virtual void Update(float deltaTime) override;
 	void HandleInput(bool left, bool right, bool up, bool down, float deltaTime);
+	void UpdateRotationFromVelocity();
 };

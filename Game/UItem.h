@@ -1,6 +1,6 @@
 #pragma once
 #include "GameObject.h"
-enum class EItem
+enum class EItemType
 {
 	FlowerShield,
 	BeeMisile,
@@ -11,15 +11,15 @@ enum class EItem
 class UItem : public UGameObject 
 {
 private:
-	EItem ItemType;
+	EItemType ItemType;
 	float LifeTime;
 	float MaxLifeTime;
 public:
-	UItem(EItem itemType, FVector location, FVector rotation, FVector velocity, FVector scale = { 1.0f, 1.0f, 1.0f }) :
+	UItem(EItemType itemType, FVector location, FVector rotation, FVector velocity, FVector scale = { 1.0f, 1.0f, 1.0f }) :
 		ItemType(itemType), LifeTime(0), MaxLifeTime(10.0f), UGameObject(location, rotation, velocity, scale){}
 	virtual ~UItem(){}
 	virtual void OnCollision(UGameObject* other);
 	virtual void Update(float deltaTime);
-	EItem GetItemType();
+	EItemType GetItemType();
 
 };
