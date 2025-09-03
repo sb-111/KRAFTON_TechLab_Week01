@@ -469,6 +469,14 @@ std::string UGameManager::ProjectileTypeToString(EProjectileType type) const
     }
 }
 
+void UGameManager::DrawUI()
+{
+    if (CurrentState == EGameState::GAME_OVER)
+    {
+        //ImGui::OpenPopup("MyPopup");
+    }
+}
+
 void UGameManager::SpawnBabyBugProjectiles(UGameObject* owner)
 {
     constexpr int NumProjectiles = 20;
