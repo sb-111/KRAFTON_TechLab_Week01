@@ -338,6 +338,7 @@ void URenderer::UpdateConstant(DirectX::XMMATRIX WorldMatrix, float UVOffset)
     }
 }
 
+//Deprecated
 void URenderer::CreateDefaultTextrues()
 {
     ID3D11ShaderResourceView* playerTexture = nullptr;
@@ -417,7 +418,6 @@ void URenderer::CreateDefaultTextrues()
         Textures["BeanBugProjectile"] = BeanBugProjectileTexture;
     }
 }
-
 HRESULT URenderer::CreateTextureFromFile(ID3D11Device* device, const std::wstring& filePath, ID3D11ShaderResourceView** ppSRV)
 {
     DirectX::TexMetadata md;
@@ -432,7 +432,6 @@ HRESULT URenderer::CreateTextureFromFile(ID3D11Device* device, const std::wstrin
 
     return hr;
 }
-
 void URenderer::ReleaseTextures()
 {
     for (auto texture : Textures)
