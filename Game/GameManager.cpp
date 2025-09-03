@@ -372,7 +372,7 @@ void UGameManager::SpawnProjectile(EItemType type, UGameObject* owner)
 
     newProjectile = new UBeanBugProjectile(
         EProjectileType::BeanBugProjectile,
-		owner->Location, { 0.0f,0.0f,0.0f }, { 0.1f, 0.1f, 0.1f }, owner->Velocity
+		owner->Location, { 0.0f,0.0f,0.0f }, { 0.1f, 0.1f, 0.1f }, owner->Velocity, 5, true
     );
 
     /*switch (type)
@@ -431,7 +431,7 @@ void UGameManager::CheckCollisions()
     }
 
     // 투사체 - 적
-    /*for (auto projectile : Projectiles)
+    for (auto projectile : Projectiles)
     {
         if (projectile && projectile->bIsAlive)
         {
@@ -446,9 +446,15 @@ void UGameManager::CheckCollisions()
                 }
             }
         }
-    }*/
+    }
 }
-
+void UGameManager::HandleProjectileEnemyCollision(UProjectile* projectile, UEnemy* enemy)
+{
+    if (!projectile || !enemy) return;
+    AddScore(10 * Level);
+    projectile->OnCollision(enemy);
+    enemy->OnCollision(projectile);
+}
 void UGameManager::HandlePlayerEnemyCollision(UPlayer* player, UEnemy* enemy)
 {
 	if (!player || !enemy) return;
