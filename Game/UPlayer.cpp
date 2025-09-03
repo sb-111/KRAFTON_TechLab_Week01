@@ -1,9 +1,18 @@
 #include "UPlayer.h"
+#include "UItem.h"
+#include "UProjectile.h"
 #include "TimeManager.h"
 #include "InputManager.h"
 
 void UPlayer::OnCollision(UGameObject* other)
 {
+    // other가 아이템이면서 플라워 쉴드면 무적 처리
+    
+    if (typeid(*other) == typeid(UItem) &&
+        dynamic_cast<UItem*>(other)->GetItemType() == EItemType::FlowerShield)
+    {
+        this->SetInvulnerable(true);
+    }
 }
 
 void UPlayer::Update(float deltaTime)
@@ -67,4 +76,14 @@ void UPlayer::UpdateRotationFromVelocity()
         float alpha = 0.2f;
         Rotation.z += deltaAngle * alpha;
     }
+}
+
+void UPlayer::SetInvulnerable(bool invulnerable)
+{
+    this->bIsinvulnerable = invulnerable;
+}
+
+bool UPlayer::GetInvulnerable()
+{
+    return this->bIsinvulnerable;
 }
