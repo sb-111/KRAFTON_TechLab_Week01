@@ -1,20 +1,35 @@
 #include "UObjectManager.h"
+#include "UPlayer.h"
+#include "UEnemy.h"
+#include "UItem.h"
+#include "UProjectile.h"
 #include <cmath>
 
-void UObjectManager::Initialize(size_t enemyPoolSize, size_t itemPoolSize)
+void UObjectManager::Initialize(size_t enemyPoolSize, size_t itemPoolSize, size_t projectilePoolSize)
 {
+	// EnemiesPool 초기화
 	EnemiesPool.reserve(enemyPoolSize);
-	for (size_t i = 0; i < enemyPoolSize; i++) {
+	for (size_t i = 0; i < enemyPoolSize; ++i)
+	{
 		auto enemy = std::make_unique<UEnemy>(FVector{ 0.f,0.f,0.f }, FVector{ 0.f,0.f,0.f });
 		enemy->bIsAlive = false;
 		EnemiesPool.push_back(std::move(enemy));
 	}
 
+	// ItemsPool 초기화
 	ItemsPool.reserve(itemPoolSize);
-	for (size_t i = 0; i < itemPoolSize; i++) {
+	for (size_t i = 0; i < itemPoolSize; ++i)
+	{
 		auto it = std::make_unique<UItem>(EItemType::FlowerShield, FVector{ 0.f,0.f,0.f }, FVector{ 0.f,0.f,0.f }, FVector{ 0.f,0.f,0.f });
 		it->bIsAlive = false;
 		ItemsPool.push_back(std::move(it));
+	}
+
+	// ProjectilesPool 초기화
+	ProjectilesPool.reserve(projectilePoolSize);
+	for (size_t i = 0; i < projectilePoolSize; ++i)
+	{
+		auto it = std::make_unique<UProjectile>(EItemType::FlowerShield, FVector{ 0.f,0.f,0.f }, FVector{ 0.f,0.f,0.f }, FVector{ 0.f,0.f,0.f });
 	}
 }
 
@@ -93,6 +108,11 @@ UItem* UObjectManager::SpawnItem(EItemType itemType, const FVector& position)
 	item->bIsAlive = true;
 
 	return item;
+}
+
+UProjectile* UObjectManager::SpawnProjectile(EItemType type, UGameObject* owner)
+{
+	return nullptr;
 }
 
 void UObjectManager::UpdateAllObjects(float deltaTime)

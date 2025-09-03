@@ -1,12 +1,18 @@
 #pragma once
-
 #include "pch.h"
-#include "UPlayer.h"
-#include "UEnemy.h"
-#include "UItem.h"
 #include <memory>
+//#include "UPlayer.h"
+//#include "UEnemy.h"
+//#include "UItem.h"
 
 class URenderer;
+class UGameObject;
+class UEnemy;
+class UItem;
+class UPlayer;
+class UProjectile;
+enum class EItemType;
+
 class UObjectManager
 {
 public:
@@ -15,13 +21,13 @@ public:
 		return inst;
 	}
 
-	void Initialize(size_t enemyPoolSize, size_t itemPoolSize);
+	void Initialize(size_t enemyPoolSize, size_t itemPoolSize, size_t projectilePoolSize);
 	void Cleanup();
 
 	void SpawnPlayer(const FVector& position);
 	UEnemy* SpawnEnemy(const FVector& position, float speedMultiplier = 1.0f);
 	UItem* SpawnItem(EItemType itemType, const FVector& position);
-	// UProjectile* SpawnProjectile 만들어야함
+	UProjectile* SpawnProjectile(EItemType type, UGameObject* owner);
 
 	void UpdateAllObjects(float deltaTime);
 
@@ -43,6 +49,7 @@ private:
 	std::unique_ptr<UPlayer> Player;
 	std::vector<std::unique_ptr<UEnemy>> EnemiesPool;
 	std::vector<std::unique_ptr<UItem>> ItemsPool;
+	std::vector<std::unique_ptr<UProjectile>> ProjectilesPool;
 
 	const float WORLD_LEFT = -1.0f;
 	const float WORLD_RIGHT = 1.0f;
