@@ -9,8 +9,9 @@ class URenderer;
 class UGameObject;
 class UPlayer;
 class UEnemy;
-class UItem;
 class UProjectile;
+enum class EProjectileType;
+//class UBackGround;
 
 enum class EGameState
 {
@@ -28,8 +29,7 @@ public:
     }
 
     // 초기화 및 정리
-    void Initialize(ID3D11Buffer* sphereBuffer, UINT sphereVertCount, URenderer* renderer);
-    void Cleanup();
+    void Initialize(ID3D11Buffer* vertexBuffer, UINT vertexCount, URenderer* renderer);
 
     // 게임 제어
     void StartGame();
@@ -60,7 +60,7 @@ public:
 
     // 오브젝트 관리
     void RemoveDeadObjects();
-    void ClearAllObjects();
+    //void ClearAllObjects();
     void CheckBoundaries();
     bool IsOutOfWorld(UGameObject* obj) const;
 
@@ -80,33 +80,26 @@ public:
     EGameState GetState() const { return CurrentState; }
     int GetScore() const { return Score; }
     int GetLevel() const { return Level; }
-    UPlayer* GetPlayer() { return Player; }
+    //UPlayer* GetPlayer() { return Player; }
 
     // 적 패턴 생성
     void CreateEnemyWave(int waveType);
     void SpawnEnemyFormation(int formationType);
 
-    // 아이템 드롭 확률
-    bool ShouldDropItem(UEnemy* enemy);
     int SelectItemType();
-    std::string ItemTypeToString(EItemType itemType);
 
     // 디버그 정보
     int GetTotalObjectCount() const;
     void GetObjectCounts(int& enemies, int& items, int& projectiles, int& effects) const;
+
+	std::string ItemTypeToString(EItemType itemType) const;
+    std::string ProjectileTypeToString(EProjectileType type) const;
 
 private:
     UGameManager();
 
 	EGameState CurrentState = EGameState::PLAYING;
     EGameState PreviousState = EGameState::PLAYING;
-
-	// 게임 오브젝트 관리
-	UPlayer* Player;
-    class UBackGround* bg;
-	std::vector<UEnemy*> Enemies;
-	std::vector<UItem*> Items;
-	std::vector<UProjectile*> Projectiles;
 
     // 게임 데이터
     int Score = 0;
@@ -124,8 +117,6 @@ private:
     float BaseEnemySpawnRate = 2.0f;
     float CurrentEnemySpawnRate = 2.0f;
     float EnemySpeedMultiplier = 1.0f;
-    int MaxEnemiesPerLevel = 20;
-    int EnemiesSpawnedThisLevel = 0;
 
     // 랜덤 생성기
     std::mt19937 RandomGen;
@@ -133,8 +124,8 @@ private:
     std::uniform_int_distribution<int> RandomInt;
 
     // 렌더링 리소스
-    ID3D11Buffer* SphereVertexBuffer;
-    UINT SphereVertexCount;
+    ID3D11Buffer* VertexBuffer;
+    UINT VertexCount;
     URenderer* Renderer;
 
     const float WORLD_LEFT = -1.0f;

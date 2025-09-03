@@ -1,4 +1,5 @@
 #include "UBeanBugProjectile.h"
+#include "UEnemy.h"
 #include "TimeManager.h"
 void UBeanBugProjectile::Update(float deltaTime)
 {
@@ -49,4 +50,9 @@ void UBeanBugProjectile::Update(float deltaTime)
 
 void UBeanBugProjectile::OnCollision(UGameObject* other)
 {
+	// UEnemy와 충돌 -> UEnemy 삭제 예약
+	if (typeid(*other) == typeid(UEnemy))
+	{
+		other->bIsAlive = false;
+	}
 }
