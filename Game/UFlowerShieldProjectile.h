@@ -7,9 +7,10 @@ private:
 	float deleteTime = 5.0f;
 	UGameObject* owner;
 public:
-	UFlowerShieldProjectile(EProjectileType type, UGameObject* owner, FVector startPos, FVector rotation, FVector scale, FVector velocity, float maxBounces = 0, bool bounce = false)
-		: owner(owner), UProjectile(type, startPos, rotation, scale, velocity, maxBounces, bounce) {}
+	UFlowerShieldProjectile(EProjectileType type, FVector startPos, FVector rotation, FVector scale, FVector velocity, float maxBounces = 0, bool bounce = false)
+		: UProjectile(type, startPos, rotation, scale, velocity, maxBounces, bounce) {}
 
 	void Update(float deltaTime) override;
 	void OnCollision(UGameObject* other) override;
+	void SetOwner(UGameObject* newOwner) { owner = newOwner; }
 };

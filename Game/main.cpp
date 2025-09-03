@@ -2,6 +2,7 @@
 #include "GameManager.h"
 #include "TimeManager.h"
 #include "InputManager.h"
+#include "UObjectManager.h"
 #include "Renderer.h"
 #include "Sphere.h"
 #include "Primitive.h"
@@ -75,13 +76,15 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
     ID3D11Buffer* vertexBufferCube = renderer.CreateVertexBuffer(cube_texture_vertices, sizeof(cube_texture_vertices));
 
 	// 게임 매니저 초기화
-	UGameManager::Instance().Initialize(vertexBufferCube, numVerticesCube, &renderer);
+    UGameManager::Instance().Initialize(vertexBufferCube, numVerticesCube, &renderer);
 
     // 타이머 초기화
     UTimeManager::Instance().Initialize();
 
-    bool bIsExit = false;
+	// 오브젝트 매니저 초기화
+	UObjectManager::Instance().Initialize(200, 50, 50);
 
+    bool bIsExit = false;
 
     while (bIsExit == false)
     {
@@ -127,6 +130,8 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
 		UGameManager::Instance().EndRender(&renderer);
         ////////////////////////////////////////////
     }
+
+	UObjectManager::Instance().Cleanup();
 
     // 소멸하는 코드를 여기에 추가합니다.
     ImGui_ImplDX11_Shutdown();
