@@ -93,7 +93,7 @@ public:
 
     void UpdateConstant(DirectX::XMMATRIX WorldMatrix, float UVOffset = 0.f);
 
-    void CreateTextrues();
+    void CreateDefaultTextrues();
 
     HRESULT CreateTextureFromFile(ID3D11Device* device, const std::wstring& filePath, ID3D11ShaderResourceView** ppSRV);
 
