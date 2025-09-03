@@ -51,7 +51,7 @@ void UGameManager::Initialize(ID3D11Buffer* vertexBuffer, UINT vertexCount, URen
 void UGameManager::StartGame()
 {
 	UObjectManager::Instance().Cleanup();
-	UObjectManager::Instance().Initialize(500, 50, 100);
+	UObjectManager::Instance().Initialize(500, 500, 500);
 
     // 플레이어 생성
 	UObjectManager::Instance().SpawnPlayer();
@@ -133,7 +133,7 @@ void UGameManager::UpdateGameplay()
     {
         SpawnItem();
         ItemSpawnTimer = 0.0f;
-        NextItemSpawn = 8.0f + RandomFloat(RandomGen) * 4.0f;
+        NextItemSpawn = 2.0f + RandomFloat(RandomGen) * 4.0f;
     }
 
     // 충돌 체크
@@ -231,7 +231,7 @@ void UGameManager::SpawnEnemy()
 {
     // 랜덤 위치 설정
     float x = WORLD_LEFT + (WORLD_RIGHT - WORLD_LEFT) * RandomFloat(RandomGen);
-    float y = WORLD_TOP - 0.05f;  // 화면 위쪽에서 스폰
+    float y = WORLD_TOP + 0.025f;  // 화면 위쪽에서 스폰
 
     FVector enemyPosition = { x, y, 0.0f };
 
@@ -244,13 +244,20 @@ void UGameManager::SpawnEnemy()
 
 void UGameManager::SpawnItem()
 {
-    float x = WORLD_LEFT + (WORLD_RIGHT - WORLD_LEFT) * RandomFloat(RandomGen);
+    float x = WORLD_LEFT + (WORLD_RIGHT - WORLD_LEFT) * RandomFloat(RandomGen); // -1 ~ 1
     float y = WORLD_TOP - 0.5f;
+
+    float margin = 0.05f;
+    if (x < 0) {
+        x += margin;
+    }
+    else {
+        x -= margin;
+    }
 
     FVector itemPosition = { x, y, 0.0f };
 
     int uItemType = SelectItemType();
-    //int uItemType = 1;
     EItemType itemType = static_cast<EItemType>(uItemType);
 
     UItem* newItem = UObjectManager::Instance().SpawnItem(itemType, itemPosition);
@@ -355,7 +362,10 @@ void UGameManager::HandlePlayerEnemyCollision(UPlayer* player, UEnemy* enemy)
 	enemy->OnCollision(player);
 
 	// 게임 오버
-    GameOver();
+    if (!player->GetInvulnerable())
+    {
+		GameOver();
+    }
 }
 
 void UGameManager::HandlePlayerItemCollision(UPlayer* player, UItem* item)
@@ -482,6 +492,7 @@ void UGameManager::SpawnBabyBugProjectiles(UGameObject* owner)
 		newProjectile->Scale = { 0.03f, 0.03f, 0.03f };
 		static_cast<UBabyBugProjectile*>(newProjectile)->SetOwner(owner);
 		static_cast<UBabyBugProjectile*>(newProjectile)->SetDepartTime(0.1f * i);
+        static_cast<UBabyBugProjectile*>(newProjectile)->SetCurrentTime(0.0f);
 
         float targetZRotationRad = atan2f(-newProjectile->Velocity.x, newProjectile->Velocity.y);
         float targetZRotationDeg = DirectX::XMConvertToDegrees(targetZRotationRad);

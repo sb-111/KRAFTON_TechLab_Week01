@@ -177,6 +177,9 @@ UProjectile* UObjectManager::SpawnProjectile(EProjectileType type, UGameObject* 
             switch (type)
             {
             case EProjectileType::FlowerShieldProjectile:
+                if (auto flowerShield = dynamic_cast<UFlowerShieldProjectile*>(projectile.get())) {
+                    flowerShield->SetOwner(owner);
+                }
                 projectile->Scale = { 0.1f, 0.1f, 0.1f };
                 break;
             case EProjectileType::BeeMisileProjectile:
