@@ -1,6 +1,6 @@
 #pragma once
 #include "UProjectile.h"
-class UFlowerShieldProjectile : UProjectile
+class UFlowerShieldProjectile : public UProjectile
 {
 public:
 	UFlowerShieldProjectile(EProjectileType type, FVector startPos, FVector rotation, FVector scale, FVector velocity, float maxBounces = 0, bool bounce = false)

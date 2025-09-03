@@ -1,35 +1,12 @@
 #include "UItem.h"
+#include "GameManager.h"
 #include "UPlayer.h"
-#include "UProjectile.h"
-#include "UFlowerShieldProjectile.h"
-#include "UBeeMisileProjectile.h"
-#include "UBabyBugProjectile.h"
-#include "UBeanBugProjectile.h"
+
 void UItem::OnCollision(UGameObject* other)
 {
 	if (typeid(*other) != typeid(UPlayer)) return;
-	switch (this->ItemType)
-	{
-	case EItemType::FlowerShield:
-		//UGameObject* flowerShieldProjectile = new UFlowerShieldProjectile(EProjectileType::FlowerShieldProjectile, {1.0f,1.0f,1.0f},)
-		break;
-	case EItemType::BeeMisile:
-		break;
-	case EItemType::BabyBug:
-		break;
-	case EItemType::BeanBug:
-		break;
-	default:
-		break;
-	}
-
 
 	bIsAlive = false;
-	//delete this;
-	/*if (this->CheckCollision(other)) 
-	{
-		delete this;
-	}*/
 }
 
 void UItem::Update(float deltaTime)

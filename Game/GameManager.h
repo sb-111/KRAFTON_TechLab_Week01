@@ -3,12 +3,14 @@
 #include <algorithm>
 #include <random>
 #include "pch.h"
+#include "UItem.h"
 
 class URenderer;
 class UGameObject;
 class UPlayer;
 class UEnemy;
 class UItem;
+class UProjectile;
 
 enum class EGameState
 {
@@ -54,7 +56,7 @@ public:
     // 오브젝트 생성
     void SpawnEnemy();
     void SpawnItem();
-    void SpawnProjectile(int type, FVector position, FVector direction, UGameObject* owner);
+    void SpawnProjectile(EItemType type, FVector position, FVector velocity, UGameObject* owner);
 
     // 오브젝트 관리
     void RemoveDeadObjects();
@@ -65,7 +67,7 @@ public:
     void CheckCollisions();
     void HandlePlayerEnemyCollision(UPlayer* player, UEnemy* enemy);
     void HandlePlayerItemCollision(UPlayer* player, UItem* item);
-    //void HandleProjectileEnemyCollision(Projectile* projectile, UEnemy* enemy);
+    void HandleProjectileEnemyCollision(UProjectile* projectile, UEnemy* enemy);
 
     // 게임 로직
     void AddScore(int points);
@@ -101,7 +103,7 @@ private:
 	UPlayer* Player;
 	std::vector<UEnemy*> Enemies;
 	std::vector<UItem*> Items;
-	//std::vector<Projectile*> Projectiles;
+	std::vector<UProjectile*> Projectiles;
 
     // 게임 데이터
     int Score = 0;

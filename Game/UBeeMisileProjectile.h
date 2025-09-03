@@ -1,6 +1,6 @@
 #pragma once
 #include "UProjectile.h"
-class UBeeMisileProjectile : UProjectile
+class UBeeMisileProjectile : public UProjectile
 {
 public:
 	UBeeMisileProjectile(EProjectileType type, FVector startPos, FVector rotation, FVector scale, FVector velocity, float maxBounces = 0, bool bounce = false)
