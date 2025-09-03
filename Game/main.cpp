@@ -9,14 +9,14 @@
 
 extern LRESULT ImGui_ImplWin32_WndProcHandler(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam);
 
-// ê°ì¢… ë©”ì‹œì§€ë¥¼ ì²˜ë¦¬í•  í•¨ìˆ˜
+// °¢Á¾ ¸Ş½ÃÁö¸¦ Ã³¸®ÇÒ ÇÔ¼ö
 LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
 {
     if (ImGui_ImplWin32_WndProcHandler(hWnd, message, wParam, lParam))
     {
         return true;
     }
-
+    
     switch (message)
     {
     case WM_KEYDOWN:
@@ -38,30 +38,30 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
 
 int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine, int nShowCmd)
 {
-    // ìœˆë„ìš° í´ë˜ìŠ¤ ì´ë¦„
+    // À©µµ¿ì Å¬·¡½º ÀÌ¸§
     WCHAR WindowClass[] = L"JungleWindowClass";
 
-    // ìœˆë„ìš° íƒ€ì´í‹€ë°”ì— í‘œì‹œë  ì´ë¦„
+    // À©µµ¿ì Å¸ÀÌÆ²¹Ù¿¡ Ç¥½ÃµÉ ÀÌ¸§
     WCHAR Title[] = L"Game Tech Lab";
 
-    // ê°ì¢… ë©”ì‹œì§€ë¥¼ ì²˜ë¦¬í•  í•¨ìˆ˜ì¸ WndProcì˜ í•¨ìˆ˜ í¬ì¸í„°ë¥¼ WindowClass êµ¬ì¡°ì²´ì— ë„£ëŠ”ë‹¤.
+    // °¢Á¾ ¸Ş½ÃÁö¸¦ Ã³¸®ÇÒ ÇÔ¼öÀÎ WndProcÀÇ ÇÔ¼ö Æ÷ÀÎÅÍ¸¦ WindowClass ±¸Á¶Ã¼¿¡ ³Ö´Â´Ù.
     WNDCLASSW wndclass = { 0, WndProc, 0, 0, 0, 0, 0, 0, 0, WindowClass };
 
-    // ìœˆë„ìš° í´ë˜ìŠ¤ ë“±ë¡
+    // À©µµ¿ì Å¬·¡½º µî·Ï
     RegisterClassW(&wndclass);
 
-    // 1024 x 1024 í¬ê¸°ì— ìœˆë„ìš° ìƒì„±
+    // 1024 x 1024 Å©±â¿¡ À©µµ¿ì »ı¼º
     HWND hWnd = CreateWindowExW(0, WindowClass, Title, WS_POPUP | WS_VISIBLE | WS_OVERLAPPEDWINDOW,
         CW_USEDEFAULT, CW_USEDEFAULT, 1024, 1024,
         nullptr, nullptr, hInstance, nullptr);
 
-    // Renderer Classë¥¼ ìƒì„±í•©ë‹ˆë‹¤.
+    // Renderer Class¸¦ »ı¼ºÇÕ´Ï´Ù.
     URenderer renderer;
     renderer.Create(hWnd);
     renderer.CreateShader();
     renderer.CreateConstantBuffer();
 
-    // ImGuië¥¼ ìƒì„±
+    // ImGui¸¦ »ı¼º
     IMGUI_CHECKVERSION();
     ImGui::CreateContext();
     ImGuiIO& io = ImGui::GetIO();
@@ -74,10 +74,10 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
     UINT numVerticesCube = sizeof(cube_texture_vertices) / sizeof(FVertexTexture);
     ID3D11Buffer* vertexBufferCube = renderer.CreateVertexBuffer(cube_texture_vertices, sizeof(cube_texture_vertices));
 
-    // ê²Œì„ ë§¤ë‹ˆì € ì´ˆê¸°í™”
-    UGameManager::Instance().Initialize(vertexBufferCube, numVerticesCube);
+	// °ÔÀÓ ¸Å´ÏÀú ÃÊ±âÈ­
+	UGameManager::Instance().Initialize(vertexBufferCube, numVerticesCube, &renderer);
 
-    // íƒ€ì´ë¨¸ ì´ˆê¸°í™”
+    // Å¸ÀÌ¸Ó ÃÊ±âÈ­
     UTimeManager::Instance().Initialize();
 
     bool bIsExit = false;
@@ -101,13 +101,13 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
         }
 
         ////////////////////////////////////////////
-        // ë§¤ë²ˆ ì‹¤í–‰ë˜ëŠ” ì½”ë“œë¥¼ ì—¬ê¸°ì— ì¶”ê°€í•©ë‹ˆë‹¤.
-
+        // ¸Å¹ø ½ÇÇàµÇ´Â ÄÚµå¸¦ ¿©±â¿¡ Ãß°¡ÇÕ´Ï´Ù.
+        
         UGameManager::Instance().Update();
 
-        UGameManager::Instance().BeginRender(&renderer);
+		UGameManager::Instance().BeginRender(&renderer);
 
-        UGameManager::Instance().Render(&renderer);
+		UGameManager::Instance().Render(&renderer);
 
         ImGui_ImplDX11_NewFrame();
         ImGui_ImplWin32_NewFrame();
@@ -124,16 +124,16 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
         ImGui::Render();
         ImGui_ImplDX11_RenderDrawData(ImGui::GetDrawData());
 
-        UGameManager::Instance().EndRender(&renderer);
+		UGameManager::Instance().EndRender(&renderer);
         ////////////////////////////////////////////
     }
 
-    // ì†Œë©¸í•˜ëŠ” ì½”ë“œë¥¼ ì—¬ê¸°ì— ì¶”ê°€í•©ë‹ˆë‹¤.
+    // ¼Ò¸êÇÏ´Â ÄÚµå¸¦ ¿©±â¿¡ Ãß°¡ÇÕ´Ï´Ù.
     ImGui_ImplDX11_Shutdown();
     ImGui_ImplWin32_Shutdown();
     ImGui::DestroyContext();
 
-    // D3D11 ì†Œë©¸ ì‹œí‚¤ëŠ” í•¨ìˆ˜ë¥¼ í˜¸ì¶œí•©ë‹ˆë‹¤.
+    // D3D11 ¼Ò¸ê ½ÃÅ°´Â ÇÔ¼ö¸¦ È£ÃâÇÕ´Ï´Ù.
     renderer.ReleaseVertexBuffer(vertexBufferCube);
     renderer.ReleaseConstantBuffer();
     renderer.ReleaseShader();

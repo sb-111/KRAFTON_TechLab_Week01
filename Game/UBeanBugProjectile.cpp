@@ -3,7 +3,8 @@
 void UBeanBugProjectile::Update(float deltaTime)
 {
 	currentTime += UTimeManager::Instance().GetDeltaTime();
-	if (currentTime > deleteTime) 
+
+	if (currentTime >= deleteTime) 
 	{
 		this->bIsAlive = false;
 		return;

@@ -261,7 +261,7 @@ ID3D11Buffer* URenderer::CreateVertexBuffer(FVertexSimple* vertices, UINT byteWi
     Device->CreateBuffer(&vertexbufferdesc, &vertexbufferSRD, &vertexBuffer);
 
     //Should Remove
-    CreateTextrues();
+    CreateDefaultTextrues();
     return vertexBuffer;
 }
 
@@ -338,11 +338,22 @@ void URenderer::UpdateConstant(DirectX::XMMATRIX WorldMatrix, float UVOffset)
     }
 }
 
-void URenderer::CreateTextrues()
+void URenderer::CreateDefaultTextrues()
 {
     ID3D11ShaderResourceView* playerTexture = nullptr;
     ID3D11ShaderResourceView* enemyTexture = nullptr;
     ID3D11ShaderResourceView* mapTexture = nullptr;
+
+    ID3D11ShaderResourceView* FlowerShieldTexture = nullptr;
+    ID3D11ShaderResourceView* BeeMisileTexture = nullptr;
+    ID3D11ShaderResourceView* BabyBugTexture = nullptr;
+    ID3D11ShaderResourceView* BeanBugTexture = nullptr;
+
+    ID3D11ShaderResourceView* FlowerShieldProjectileTexture = nullptr;
+    ID3D11ShaderResourceView* BeeMisileProjectileTexture = nullptr;
+    ID3D11ShaderResourceView* BabyBugProjectileTexture = nullptr;
+    ID3D11ShaderResourceView* BeanBugProjectileTexture = nullptr;
+
 
     HRESULT hr = CreateTextureFromFile(Device, L"Player.png", &playerTexture);
     if (SUCCEEDED(hr))
@@ -360,6 +371,50 @@ void URenderer::CreateTextrues()
     if (SUCCEEDED(hr))
     {
         Textures["Map"] = mapTexture;
+    }
+
+    hr = CreateTextureFromFile(Device, L"FlowerShield.png", &FlowerShieldTexture);
+    if (SUCCEEDED(hr))
+    {
+        Textures["FlowerShield"] = FlowerShieldTexture;
+    }
+    hr = CreateTextureFromFile(Device, L"FlowerShieldProjectile.png", &FlowerShieldProjectileTexture);
+    if (SUCCEEDED(hr))
+    {
+        Textures["FlowerShieldProjectile"] = FlowerShieldProjectileTexture;
+    }
+
+    hr = CreateTextureFromFile(Device, L"BeeMisile.png", &BeeMisileTexture);
+    if (SUCCEEDED(hr))
+    {
+        Textures["BeeMisile"] = BeeMisileTexture;
+    }
+    hr = CreateTextureFromFile(Device, L"BeeMisileProjectile.png", &BeeMisileProjectileTexture);
+    if (SUCCEEDED(hr))
+    {
+        Textures["BeeMisileProjectile"] = BeeMisileProjectileTexture;
+    }
+
+    hr = CreateTextureFromFile(Device, L"BabyBug.png", &BabyBugTexture);
+    if (SUCCEEDED(hr))
+    {
+        Textures["BabyBug"] = BabyBugTexture;
+    }
+    hr = CreateTextureFromFile(Device, L"BabyBugProjectile.png", &BabyBugProjectileTexture);
+    if (SUCCEEDED(hr))
+    {
+        Textures["BabyBugProjectile"] = BabyBugProjectileTexture;
+    }
+
+    hr = CreateTextureFromFile(Device, L"BeanBug.png", &BeanBugTexture);
+    if (SUCCEEDED(hr))
+    {
+        Textures["BeanBug"] = BeanBugTexture;
+    }
+    hr = CreateTextureFromFile(Device, L"BeanBugProjectile.png", &BeanBugProjectileTexture);
+    if (SUCCEEDED(hr))
+    {
+        Textures["BeanBugProjectile"] = BeanBugProjectileTexture;
     }
 }
 
