@@ -6,12 +6,17 @@
 #include "Primitive.h"
 #include "UPlayer.h"
 #include "UEnemy.h"
+#include "UObjectManager.h"
+
+#include <cmath>
 
 // 동적 공 관리를 위한 전역 변수들
 UPrimitive** PrimitiveList = nullptr;  // 동적 배열
 int CurrentBallCount = 0;              // 현재 공 개수
 int MaxBallCapacity = 0;               // 현재 배열 크기
 int TargetBallCount = 1;
+
+UObjectManager& ObjectManager = UObjectManager::Instance();
 
 //void CreateBall()
 //{
@@ -61,14 +66,6 @@ inline FVector PixelToWorld(int px, int py, int W, int H)
     float nx = (static_cast<float>(px) / (W * 0.5f)) - 1.0f; // 0..W → -1..+1
     float ny = 1.0f - (static_cast<float>(py) / (H * 0.5f)); // 0..H(top→down) → +1..-1
     return FVector{ nx, ny, 0.0f };
-}
-
-inline FVector NormalizeSafe(const FVector& v, float eps = 1e-6f)
-{
-    float len2 = v.x * v.x + v.y * v.y + v.z * v.z;
-    if (len2 < eps) return FVector{ 0,0,0 };
-    float invLen = 1.0f / std::sqrt(len2);
-    return FVector{ v.x * invLen, v.y * invLen, v.z * invLen };
 }
 
 // 임의의 공 삭제 함수
@@ -274,34 +271,53 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
     double elapsedTime = 0.0;
 
     // 플레이어 생성
-    FVector playerPosition = { 0.0f,0.0f,0.0f };
+    /*FVector playerPosition = { 0.0f,0.0f,0.0f };
     FVector playerRotation = { 0.0f, 0.0f, 0.0f };
     FVector playerScale = { 0.05f, 0.05f, 0.05f };
 
-    UPlayer* player= new UPlayer(playerPosition, playerRotation, playerScale);
+    UPlayer* player= new UPlayer(playerPosition, playerRotation, playerScale);*/
 
-    int enemyCount = 10;
-    UEnemy** enemyList = new UEnemy*[enemyCount];
+    FVector playerPosition = { 0.0f,0.0f,0.0f };
+    ObjectManager.Initialize(/*enemyPoolSize=*/128, /*itemPoolSize=*/8);
+    ObjectManager.SpawnPlayer(playerPosition);
 
-    for (int i = 0; i < enemyCount; i++)
+    //int enemyCount = 10;
+    //UEnemy** enemyList = new UEnemy*[enemyCount];
+
+    const int WINDOW_W = 1024, WINDOW_H = 1024;
+    const int enemyCount = 100;
+    double enemyTimer = 0.0;
+    double enemyzz = 1.0;
+
+    for (int i = 0; i < enemyCount; i++) 
     {
-        int spawnX = std::rand() % 1024;
+        int spawnX = std::rand() % WINDOW_W;
         int spawnY = -(std::rand() % 101);
 
-        FVector spawnPos = PixelToWorld(spawnX, spawnY, 1024, 1024);
-        FVector playerPosNow = player->Location;
-        FVector dir = NormalizeSafe(FVector{
-            playerPosNow.x - spawnPos.x,
-            playerPosNow.y - spawnPos.y,
-            playerPosNow.z - spawnPos.z
-        });
-
-        const float ENEMY_SPEED = 0.35f;
-        FVector vel = FVector{ dir.x * ENEMY_SPEED, dir.y * ENEMY_SPEED, 0.0f };
-
-        enemyList[i] = new UEnemy(spawnPos, vel);
-        enemyList[i]->Scale = { 0.03f, 0.03f, 0.03f };
+        FVector spawnPos = PixelToWorld(spawnX, spawnY, WINDOW_W, WINDOW_H);
+        ObjectManager.SpawnEnemy(spawnPos);
     }
+
+    //for (int i = 0; i < enemyCount; i++)
+    //{
+    //    int spawnX = std::rand() % 1024;
+    //    int spawnY = -(std::rand() % 101);
+
+    //    FVector spawnPos = PixelToWorld(spawnX, spawnY, 1024, 1024);
+    //    //FVector playerPosNow = player->Location;
+    //    FVector playerPosNow = FVector{ 0.0f,0.0f,0.0f };
+    //    FVector dir = NormalizeSafe(FVector{
+    //        playerPosNow.x - spawnPos.x,
+    //        playerPosNow.y - spawnPos.y,
+    //        playerPosNow.z - spawnPos.z
+    //    });
+
+    //    const float ENEMY_SPEED = 0.35f;
+    //    FVector vel = FVector{ dir.x * ENEMY_SPEED, dir.y * ENEMY_SPEED, 0.0f };
+
+    //    enemyList[i] = new UEnemy(spawnPos, vel);
+    //    enemyList[i]->Scale = { 0.03f, 0.03f, 0.03f };
+    //}
 
     // Main Loop (Quit Message가 들어오기 전까지 아래 Loop를 무한히 실행하게 됨)
     while (bIsExit == false)
@@ -333,19 +349,39 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
         renderer.Prepare();
         renderer.PrepareShader();
 
-        player->Update(UTimeManager::Instance().GetDeltaTime());
+        /*player->Update(UTimeManager::Instance().GetDeltaTime());
         player->CalculateWorldMatrix();
-        player->Render(&renderer, vertexBufferSphere, numVerticesSphere);
+        player->Render(&renderer, vertexBufferSphere, numVerticesSphere);*/
+
+        const float dt = static_cast<float>(UTimeManager::Instance().GetDeltaTime());
+        ObjectManager.UpdateAllObjects(dt);
+        ObjectManager.RenderAllObjects(&renderer, vertexBufferSphere, numVerticesSphere);
+
+        
+        enemyTimer += UTimeManager::Instance().GetDeltaTime();
+        if (enemyTimer > enemyzz)
+        {
+            for (int i = 0; i < enemyCount; i++)
+            {
+                int spawnX = std::rand() % WINDOW_W;
+                int spawnY = -(std::rand() % 101);
+
+                FVector spawnPos = PixelToWorld(spawnX, spawnY, WINDOW_W, WINDOW_H);
+                ObjectManager.SpawnEnemy(spawnPos);
+            }
+            enemyTimer = 0.0;
+        }
+        
 
         // 적 렌더링
-        for (int i = 0; i < enemyCount; i++)
+        /*for (int i = 0; i < enemyCount; i++)
         {
             UEnemy* enemy = enemyList[i];
 
             enemy->Update(UTimeManager::Instance().GetDeltaTime());
             enemy->CalculateWorldMatrix();
             enemy->Render(&renderer, vertexBufferSphere, numVerticesSphere);
-        }
+        }*/
         // 모든 공 
         // 렌더링
         //for (int i = 0; i < CurrentBallCount; i++)
@@ -380,6 +416,8 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
         ImGui::InputInt("Number of Balls", &TargetBallCount);
         if (TargetBallCount < 1) TargetBallCount = 1;
 
+        ObjectManager.DebugDrawInfo();
+
         // 공 개수 적용
         /*if (TargetBallCount != CurrentBallCount)
         {
@@ -405,11 +443,11 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
 
     CleanupBalls();
 
-    for (int i = 0; i < enemyCount; i++)
+   /* for (int i = 0; i < enemyCount; i++)
     {
         delete enemyList[i];
     }
-    delete[] enemyList;
+    delete[] enemyList;*/
 
     // D3D11 소멸 시키는 함수를 호출합니다.
     renderer.ReleaseVertexBuffer(vertexBufferSphere);
