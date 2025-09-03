@@ -6,6 +6,7 @@
 #include "Sphere.h"
 #include "Primitive.h"
 #include "UPlayer.h"
+#include "ResourceManager.h"
 
 extern LRESULT ImGui_ImplWin32_WndProcHandler(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam);
 
@@ -79,6 +80,8 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
 
     // 타이머 초기화
     UTimeManager::Instance().Initialize();
+
+    UResourceManager::Instance().Initialize(renderer.Device);
 
     bool bIsExit = false;
 

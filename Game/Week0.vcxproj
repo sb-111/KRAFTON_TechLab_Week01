@@ -136,6 +136,7 @@
     <ClCompile Include="ImGui\imgui_tables.cpp" />
     <ClCompile Include="ImGui\imgui_widgets.cpp" />
     <ClCompile Include="main.cpp" />
+    <ClCompile Include="ResourceManager.cpp" />
     <ClCompile Include="UBabyBugProjectile.cpp" />
     <ClCompile Include="UBeanBugProjectile.cpp" />
     <ClCompile Include="UBeeMisileProjectile.cpp" />
@@ -174,6 +175,7 @@
     <ClInclude Include="ImGui\imstb_textedit.h" />
     <ClInclude Include="ImGui\imstb_truetype.h" />
     <ClInclude Include="InputManager.h" />
+    <ClInclude Include="ResourceManager.h" />
     <ClInclude Include="UBabyBugProjectile.h" />
     <ClInclude Include="UBeanBugProjectile.h" />
     <ClInclude Include="UBeeMisileProjectile.h" />

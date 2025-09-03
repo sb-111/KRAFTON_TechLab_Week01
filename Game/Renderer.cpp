@@ -440,7 +440,6 @@ void URenderer::ReleaseTextures()
         if(texture.second)
         {
             texture.second->Release();
-            texture.second = nullptr;
         }
     }
 
