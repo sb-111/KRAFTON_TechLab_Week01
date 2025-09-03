@@ -1,4 +1,13 @@
 #include "BackGround.h"
+#include "ResourceManager.h"
+#include "Mesh.h"
+
+void UBackGround::BeginPlay()
+{
+    Texture = UResourceManager::Instance().GetTextures(L"Map");
+    Mesh = UResourceManager::Instance().GetMesh(L"Cube");
+    Shader = UResourceManager::Instance().GetShader(L"Default");
+}
 
 void UBackGround::Update(float deltaTime)
 {
@@ -9,7 +18,10 @@ void UBackGround::Update(float deltaTime)
 
 void UBackGround::Render(URenderer* renderer, ID3D11Buffer* vertexBuffer, UINT numVertices)
 {
+    renderer->UpdateShader(Shader);
     renderer->UpdateConstant(this->WorldMatrix, UVOffset);
     renderer->UpdateTexture(Texture);
-    renderer->RenderPrimitive(vertexBuffer, numVertices);
+    if (!Mesh)
+        return;
+    renderer->RenderPrimitive(Mesh->GetBuffer(), Mesh->GetNumVertices());
 }

@@ -2,6 +2,14 @@
 #include "TimeManager.h"
 #include "UEnemy.h"
 #include "UPlayer.h"
+#include "ResourceManager.h"
+
+void UFlowerShieldProjectile::BeginPlay()
+{
+	Texture = UResourceManager::Instance().GetTextures(L"FlowerShieldProjectile");
+	Mesh = UResourceManager::Instance().GetMesh(L"Cube");
+	Shader = UResourceManager::Instance().GetShader(L"Default");
+}
 
 void UFlowerShieldProjectile::Update(float deltaTime)
 {

@@ -1,6 +1,14 @@
 #include "UBabyBugProjectile.h"
 #include "TimeManager.h"
+#include "ResourceManager.h"
 #include "UEnemy.h"
+
+void UBabyBugProjectile::BeginPlay()
+{
+	Texture = UResourceManager::Instance().GetTextures(L"BabyBugProjectile");
+	Mesh = UResourceManager::Instance().GetMesh(L"Cube");
+	Shader = UResourceManager::Instance().GetShader(L"Default");
+}
 
 void UBabyBugProjectile::Update(float deltaTime)
 {

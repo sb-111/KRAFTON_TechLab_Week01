@@ -2,6 +2,8 @@
 #include "Primitive.h"
 #include "Renderer.h"
 
+class UMesh;
+class UShader;
 // Abstract
 class UGameObject
 {
@@ -14,12 +16,14 @@ public:
 
 	FVector Velocity;
 	float bIsAlive;
-	UGameObject() { }
+	UGameObject() {}
 	UGameObject(FVector location, FVector rotation, FVector velocity, FVector scale = { 1.0f, 1.0f, 1.0f })
 		: Location(location), Rotation(rotation), Scale(scale), Velocity(velocity), bIsAlive(true) {
 	}
-	ID3D11ShaderResourceView* Texture = nullptr;
 
+	ID3D11ShaderResourceView* Texture = nullptr;
+	UMesh* Mesh = nullptr;
+	UShader* Shader = nullptr;
 
 	virtual ~UGameObject() {}
 	virtual void BeginPlay() {};

@@ -100,4 +100,6 @@ public:
     void ReleaseTextures();
 
     void UpdateTexture(ID3D11ShaderResourceView* Texture);
+
+    void UpdateShader(class UShader* shader);
 };

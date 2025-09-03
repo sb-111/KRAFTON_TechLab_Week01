@@ -23,3 +23,10 @@ void UShader::Create(const std::wstring& path, std::vector<D3D11_INPUT_ELEMENT_D
     vertexshaderCSO->Release();
     pixelshaderCSO->Release();
 }
+
+void UShader::Release()
+{
+    VertexShader->Release();
+    PixelShader->Release();
+    InputLayout->Release();
+}

@@ -7,6 +7,7 @@ class UMesh
 public:
 	UMesh(class ID3D11Device* device);
 	void Create(FVertexTexture* vertices, unsigned int byteWidth, unsigned int numVertices);
+	void Release();
 
 	ID3D11Buffer* GetBuffer() { return VertexBuffer; }
 	unsigned int GetNumVertices() { return NumVertices; }

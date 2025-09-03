@@ -1,5 +1,14 @@
 #include "UBeeMisileProjectile.h"
 #include "UEnemy.h"
+#include "ResourceManager.h"
+
+void UBeeMisileProjectile::BeginPlay()
+{
+	Texture = UResourceManager::Instance().GetTextures(L"BeeMisileProjectile");
+	Mesh = UResourceManager::Instance().GetMesh(L"Cube");
+	Shader = UResourceManager::Instance().GetShader(L"Default");
+}
+
 void UBeeMisileProjectile::Update(float deltaTime)
 {
     Location.x += Velocity.x * deltaTime;

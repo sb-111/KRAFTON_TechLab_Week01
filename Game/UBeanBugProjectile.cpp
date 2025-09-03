@@ -1,6 +1,14 @@
 #include "UBeanBugProjectile.h"
 #include "UEnemy.h"
 #include "TimeManager.h"
+#include "ResourceManager.h"
+
+void UBeanBugProjectile::BeginPlay()
+{
+	Texture = UResourceManager::Instance().GetTextures(L"BeanBugProjectile");
+	Mesh = UResourceManager::Instance().GetMesh(L"Cube");
+	Shader = UResourceManager::Instance().GetShader(L"Default");
+}
 void UBeanBugProjectile::Update(float deltaTime)
 {
 	currentTime += UTimeManager::Instance().GetDeltaTime();

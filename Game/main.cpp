@@ -7,6 +7,7 @@
 #include "Sphere.h"
 #include "Primitive.h"
 #include "UPlayer.h"
+#include "ResourceManager.h"
 
 extern LRESULT ImGui_ImplWin32_WndProcHandler(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam);
 
@@ -59,8 +60,10 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
     // Renderer Class를 생성합니다.
     URenderer renderer;
     renderer.Create(hWnd);
-    renderer.CreateShader();
     renderer.CreateConstantBuffer();
+
+    // Resource Manager 생성
+    UResourceManager::Instance().Initialize(renderer.Device);
 
     // ImGui를 생성
     IMGUI_CHECKVERSION();
@@ -69,14 +72,8 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
     ImGui_ImplWin32_Init((void*)hWnd);
     ImGui_ImplDX11_Init(renderer.Device, renderer.DeviceContext);
 
-    UINT numVerticesSphere = sizeof(sphere_vertices) / sizeof(FVertexSimple);
-    ID3D11Buffer* vertexBufferSphere = renderer.CreateVertexBuffer(sphere_vertices, sizeof(sphere_vertices));
-
-    UINT numVerticesCube = sizeof(cube_texture_vertices) / sizeof(FVertexTexture);
-    ID3D11Buffer* vertexBufferCube = renderer.CreateVertexBuffer(cube_texture_vertices, sizeof(cube_texture_vertices));
-
 	// 게임 매니저 초기화
-    UGameManager::Instance().Initialize(vertexBufferCube, numVerticesCube, &renderer);
+    UGameManager::Instance().Initialize(nullptr, 0, &renderer);
 
     // 타이머 초기화
     UTimeManager::Instance().Initialize();
@@ -136,9 +133,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
     ImGui::DestroyContext();
 
     // D3D11 소멸 시키는 함수를 호출합니다.
-    renderer.ReleaseVertexBuffer(vertexBufferCube);
     renderer.ReleaseConstantBuffer();
-    renderer.ReleaseShader();
     renderer.Release();
 
     return 0;

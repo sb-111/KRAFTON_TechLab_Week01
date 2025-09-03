@@ -10,7 +10,11 @@ class UShader
 public:
     UShader(ID3D11Device* device);
     void Create(const std::wstring& path, std::vector<D3D11_INPUT_ELEMENT_DESC> layout, unsigned int stride);
+    void Release();
 
+    ID3D11VertexShader* GetVertexShader() { return VertexShader; }
+    ID3D11PixelShader* GetPixelShader() { return PixelShader; }
+    ID3D11InputLayout* GetInputLayout() { return InputLayout; }
 private:
     ID3D11Device* Device;
 

@@ -11,8 +11,25 @@ UResourceManager::~UResourceManager()
 			texture.second->Release();
 		}
 	}
-
 	Textures.clear();
+
+	for (auto mesh : Meshs)
+	{
+		if (mesh.second)
+		{
+			mesh.second->Release();
+		}
+	}
+	Meshs.clear();
+
+	for (auto shader : Shaders)
+	{
+		if (shader.second)
+		{
+			shader.second->Release();
+		}
+	}
+	Shaders.clear();
 }
 
 void UResourceManager::Initialize(ID3D11Device* device)

@@ -240,6 +240,7 @@ void UObjectManager::CreateBackGround(URenderer* renderer)
 	BackGround->Scale = { 1,1,1 };
 	BackGround->Texture = renderer->Textures["Map"];
 	BackGround->bIsAlive = true;
+	BackGround->BeginPlay();
 }
 
 

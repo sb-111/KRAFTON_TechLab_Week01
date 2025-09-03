@@ -3,6 +3,14 @@
 #include "UProjectile.h"
 #include "TimeManager.h"
 #include "InputManager.h"
+#include "ResourceManager.h"
+
+void UPlayer::BeginPlay()
+{
+    Texture = UResourceManager::Instance().GetTextures(L"Player");
+    Mesh = UResourceManager::Instance().GetMesh(L"Cube");
+    Shader = UResourceManager::Instance().GetShader(L"Default");
+}
 
 void UPlayer::OnCollision(UGameObject* other)
 {

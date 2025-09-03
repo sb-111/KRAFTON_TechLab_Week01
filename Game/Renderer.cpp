@@ -1,4 +1,5 @@
 #include "Renderer.h"
+#include "Shader.h"
 
 void URenderer::Create(HWND hWindow)
 {
@@ -220,10 +221,6 @@ void URenderer::Prepare()
 
 void URenderer::PrepareShader()
 {
-    DeviceContext->VSSetShader(SimpleVertexShader, nullptr, 0);
-    DeviceContext->PSSetShader(SimplePixelShader, nullptr, 0);
-    DeviceContext->IASetInputLayout(SimpleInputLayout);
-
     // 버텍스 쉐이더에 상수 버퍼를 설정합니다.
     if (ConstantBuffer)
     {
@@ -455,4 +452,11 @@ void URenderer::UpdateTexture(ID3D11ShaderResourceView* Texture)
     {
         DeviceContext->PSSetShaderResources(0, 1, &Textures["Player"]);
     }
+}
+
+void URenderer::UpdateShader(UShader* shader)
+{
+    DeviceContext->VSSetShader(shader->GetVertexShader(), nullptr, 0);
+    DeviceContext->PSSetShader(shader->GetPixelShader(), nullptr, 0);
+    DeviceContext->IASetInputLayout(shader->GetInputLayout());
 }

@@ -16,3 +16,8 @@ void UMesh::Create(FVertexTexture* vertices, unsigned int byteWidth, unsigned in
 
     Device->CreateBuffer(&vertexbufferdesc, &vertexbufferSRD, &VertexBuffer);
 }
+
+void UMesh::Release()
+{
+    VertexBuffer->Release();
+}

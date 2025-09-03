@@ -1,6 +1,30 @@
 #include "UItem.h"
 #include "GameManager.h"
 #include "UPlayer.h"
+#include "ResourceManager.h"
+
+void UItem::BeginPlay()
+{
+	switch (GetItemType())
+	{
+	case EItemType::FlowerShield:
+		Texture = UResourceManager::Instance().GetTextures(L"FlowerShield");
+		break;
+	case EItemType::BeeMisile:
+		Texture = UResourceManager::Instance().GetTextures(L"BeeMisile");
+		break;
+	case EItemType::BabyBug:
+		Texture = UResourceManager::Instance().GetTextures(L"BabyBug");
+		break;
+	case EItemType::BeanBug:
+		Texture = UResourceManager::Instance().GetTextures(L"BeanBug");
+		break;
+	default:
+		break;
+	}
+	Mesh = UResourceManager::Instance().GetMesh(L"Cube");
+	Shader = UResourceManager::Instance().GetShader(L"Default");
+}
 
 void UItem::OnCollision(UGameObject* other)
 {
