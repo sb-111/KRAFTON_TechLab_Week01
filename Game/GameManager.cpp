@@ -345,7 +345,12 @@ void UGameManager::SpawnProjectile(EItemType type, FVector position, FVector vel
 {
     UProjectile* newProjectile;
 
-    switch (type)
+    newProjectile = new UBeeMisileProjectile(
+        EProjectileType::BeeMisileProjectile,
+		position, { 0.0f,0.0f,0.0f }, { 0.08f, 0.2f, 0.01f }, velocity
+    );
+
+    /*switch (type)
     {
     case EItemType::FlowerShield:
         newProjectile = new UFlowerShieldProjectile(
@@ -373,7 +378,7 @@ void UGameManager::SpawnProjectile(EItemType type, FVector position, FVector vel
         break;
     default:
         break;
-    }
+    }*/
 
     Projectiles.push_back(newProjectile);
 }
@@ -432,13 +437,13 @@ void UGameManager::HandlePlayerEnemyCollision(UPlayer* player, UEnemy* enemy)
 void UGameManager::HandlePlayerItemCollision(UPlayer* player, UItem* item)
 {
 	if (!player || !item) return;
-    SpawnProjectile(item->GetItemType(), player->Location, { 0.0f,-0.02f,0.0f }, player);
+    SpawnProjectile(item->GetItemType(), player->Location, { 0.0f, 0.2f,0.0f }, player);
 	player->OnCollision(item);
 	item->OnCollision(player);
 }
 
 void UGameManager::RemoveDeadObjects()
-{// 플레이어는 별도 처리
+{
 	// 적 제거
 	Enemies.erase(std::remove_if(Enemies.begin(), Enemies.end(),
 		[](UEnemy* enemy) {
@@ -492,10 +497,10 @@ void UGameManager::ClearAllObjects()
 
 void UGameManager::CheckBoundaries()
 {
-    // 플레이어 경계 제한
+    // TODO: 플레이어 경계 제한 (Player로 옮겨야함)
     if (Player)
     {
-        float r = Player->Scale.x;
+        float r = Player->Scale.y;
         Player->Location.x = max(WORLD_LEFT + r, min(WORLD_RIGHT - r, Player->Location.x));
         Player->Location.y = max(WORLD_BOTTOM + r, min(WORLD_TOP - r, Player->Location.y));
     }
@@ -503,7 +508,7 @@ void UGameManager::CheckBoundaries()
     // 화면 밖 적 제거
     for (auto enemy : Enemies)
     {
-        if (enemy && enemy->Location.y < WORLD_BOTTOM - 0.1f)
+        if (enemy && IsOutOfWorld(enemy))
         {
             enemy->bIsAlive = false;
         }
@@ -521,12 +526,25 @@ void UGameManager::CheckBoundaries()
     // 화면 밖 투사체 제거
     for (auto projectile : Projectiles)
     {
-        if (projectile && projectile->Location.y - projectile->Scale.y < WORLD_BOTTOM)
+        if (projectile && IsOutOfWorld(projectile))
         {
             projectile->bIsAlive = false;
         }
     }
 
+}
+
+bool UGameManager::IsOutOfWorld(UGameObject* obj) const
+{
+    if (!obj) return true;
+
+    FVector position = obj->Location;
+    float radius = obj->Scale.y / 2.0f;
+
+    return (position.x - radius > WORLD_RIGHT ||   // 오른쪽으로 완전히 나감
+        position.x + radius < WORLD_LEFT ||    // 왼쪽으로 완전히 나감
+        position.y - radius > WORLD_TOP ||     // 위로 완전히 나감  
+        position.y + radius < WORLD_BOTTOM);   // 아래로 완전히 나감
 }
 
 void UGameManager::AddScore(int points)
