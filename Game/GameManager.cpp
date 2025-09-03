@@ -11,9 +11,9 @@
 #include "UBeeMisileProjectile.h"
 #include "UBabyBugProjectile.h"
 #include "UBeanBugProjectile.h"
+#include "BackGround.h"
 #include <ctime>
 #include <cmath>
-#include "BackGround.h"
 
 UGameManager::UGameManager()
     : CurrentState(EGameState::MAIN)
@@ -46,18 +46,19 @@ void UGameManager::Initialize(ID3D11Buffer* vertexBuffer, UINT vertexCount, URen
 
     // 랜덤 시드 설정
     RandomGen.seed(static_cast<unsigned int>(time(nullptr)));
+
+    // 배경 생성
+    UObjectManager::Instance().CreateBackGround(Renderer);
 }
 
 void UGameManager::StartGame()
 {
 	UObjectManager::Instance().Cleanup();
-	UObjectManager::Instance().Initialize(100, 50, 100);
+	UObjectManager::Instance().Initialize(500, 500, 500);
 
     // 플레이어 생성
 	UObjectManager::Instance().SpawnPlayer();
-
-    // 배경 생성
-    UObjectManager::Instance().CreateBackGround(Renderer);
+    UObjectManager::Instance().GetBackGround()->Texture = Renderer->Textures["Map"];
 
     // 게임 변수 초기화
     Score = 0;
@@ -80,7 +81,8 @@ void UGameManager::Update()
     // 입력 업데이트
     UTimeManager::Instance().Update();
     UInputManager::Instance().Update();
-	UObjectManager::Instance().Update();
+    if (CurrentState == EGameState::PLAYING)
+        UObjectManager::Instance().Update();
     ProcessKeyboardInput();
 
     // 상태별 업데이트
@@ -133,7 +135,7 @@ void UGameManager::UpdateGameplay()
     {
         SpawnItem();
         ItemSpawnTimer = 0.0f;
-        NextItemSpawn = 8.0f + RandomFloat(RandomGen) * 4.0f;
+        NextItemSpawn = 2.0f + RandomFloat(RandomGen) * 4.0f;
     }
 
     // 충돌 체크
@@ -160,7 +162,11 @@ void UGameManager::BeginRender(URenderer* renderer)
 
 void UGameManager::Render(URenderer* renderer)
 {
-    if (CurrentState == EGameState::PLAYING)
+    if (CurrentState == EGameState::MAIN)
+    {
+        UObjectManager::Instance().RenderBackground(renderer, VertexBuffer, VertexCount);
+    }
+    else
     {
         RenderGameObjects(renderer);
     }
@@ -231,7 +237,7 @@ void UGameManager::SpawnEnemy()
 {
     // 랜덤 위치 설정
     float x = WORLD_LEFT + (WORLD_RIGHT - WORLD_LEFT) * RandomFloat(RandomGen);
-    float y = WORLD_TOP - 0.05f;  // 화면 위쪽에서 스폰
+    float y = WORLD_TOP + 0.025f;  // 화면 위쪽에서 스폰
 
     FVector enemyPosition = { x, y, 0.0f };
 
@@ -244,13 +250,20 @@ void UGameManager::SpawnEnemy()
 
 void UGameManager::SpawnItem()
 {
-    float x = WORLD_LEFT + (WORLD_RIGHT - WORLD_LEFT) * RandomFloat(RandomGen);
+    float x = WORLD_LEFT + (WORLD_RIGHT - WORLD_LEFT) * RandomFloat(RandomGen); // -1 ~ 1
     float y = WORLD_TOP - 0.5f;
+
+    float margin = 0.05f;
+    if (x < 0) {
+        x += margin;
+    }
+    else {
+        x -= margin;
+    }
 
     FVector itemPosition = { x, y, 0.0f };
 
     int uItemType = SelectItemType();
-    //int uItemType = 1;
     EItemType itemType = static_cast<EItemType>(uItemType);
 
     UItem* newItem = UObjectManager::Instance().SpawnItem(itemType, itemPosition);
@@ -298,9 +311,9 @@ void UGameManager::SpawnProjectile(EItemType type, UGameObject* owner)
 void UGameManager::CheckCollisions()
 {
 	UPlayer* player = UObjectManager::Instance().GetPlayer();
-	const auto& enemies = UObjectManager::Instance().GetEnemies();
-	const auto& items = UObjectManager::Instance().GetItems();
-	const auto& projectiles = UObjectManager::Instance().GetProjectiles();
+	const auto& enemies = UObjectManager::Instance().GetActiveEnemies();
+	const auto& items = UObjectManager::Instance().GetActiveItems();
+	const auto& projectiles = UObjectManager::Instance().GetActiveProjectiles();
 	if (!player || !player->bIsAlive) return;
 
     // 플레이어 - 적
@@ -355,7 +368,10 @@ void UGameManager::HandlePlayerEnemyCollision(UPlayer* player, UEnemy* enemy)
 	enemy->OnCollision(player);
 
 	// 게임 오버
-    GameOver();
+    if (!player->GetInvulnerable())
+    {
+		GameOver();
+    }
 }
 
 void UGameManager::HandlePlayerItemCollision(UPlayer* player, UItem* item)
@@ -452,6 +468,14 @@ std::string UGameManager::ProjectileTypeToString(EProjectileType type) const
     }
 }
 
+void UGameManager::DrawUI()
+{
+    if (CurrentState == EGameState::GAME_OVER)
+    {
+        //ImGui::OpenPopup("MyPopup");
+    }
+}
+
 void UGameManager::SpawnBabyBugProjectiles(UGameObject* owner)
 {
     constexpr int NumProjectiles = 20;
@@ -482,6 +506,7 @@ void UGameManager::SpawnBabyBugProjectiles(UGameObject* owner)
 		newProjectile->Scale = { 0.03f, 0.03f, 0.03f };
 		static_cast<UBabyBugProjectile*>(newProjectile)->SetOwner(owner);
 		static_cast<UBabyBugProjectile*>(newProjectile)->SetDepartTime(0.1f * i);
+        static_cast<UBabyBugProjectile*>(newProjectile)->SetCurrentTime(0.0f);
 
         float targetZRotationRad = atan2f(-newProjectile->Velocity.x, newProjectile->Velocity.y);
         float targetZRotationDeg = DirectX::XMConvertToDegrees(targetZRotationRad);

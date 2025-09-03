@@ -37,12 +37,20 @@ void UPlayer::Update(float deltaTime)
     Location.x += Velocity.x * deltaTime;
     if (this->Location.x > 1.0f - this->Scale.x)
     {
-        Location.x -= Velocity.x * deltaTime;
+        this->Location.x = 1.0f - this->Scale.x;
+    }
+    else if (this->Location.x < -1.0f + this->Scale.x)
+    {
+        this->Location.x = -1.0f + this->Scale.x;
     }
     Location.y += Velocity.y * deltaTime;
     if (this->Location.y > 1.0f - this->Scale.y)
     {
-        Location.y -= Velocity.y * deltaTime;
+        this->Location.y = 1.0f - this->Scale.y;
+    }
+    else if (this->Location.y < -1.0f + this->Scale.y)
+    {
+        this->Location.y = -1.0f + this->Scale.y;
     }
     UpdateRotationFromVelocity();
 

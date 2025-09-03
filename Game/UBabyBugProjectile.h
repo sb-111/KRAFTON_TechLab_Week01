@@ -17,4 +17,5 @@ public:
 	void Render(URenderer* renderer, ID3D11Buffer* vertexBuffer, UINT numVertices) override;
 	void SetOwner(UGameObject* newOwner) { owner = newOwner; }
 	void SetDepartTime(float time) { departTime = time; }
+	void SetCurrentTime(float time) { currentTime = time; }
 };

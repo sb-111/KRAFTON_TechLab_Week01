@@ -24,6 +24,16 @@ public:
         memcpy(PrevKeyStates, KeyStates, sizeof(KeyStates));
     }
 
+    bool IsKeyJustPressed(int key) const
+    {
+        return KeyStates[key] && !PrevKeyStates[key];
+    }
+
+    bool IsKeyJustReleased(int key) const
+    {
+        return !KeyStates[key] && PrevKeyStates[key];
+    }
+
     bool IsKeyPressed(int key) const { return KeyStates[key]; }
 
     void SetKeyState(int key, bool pressed) { KeyStates[key] = pressed; }
