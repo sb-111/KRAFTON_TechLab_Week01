@@ -37,7 +37,7 @@ public:
     struct FConstantWorld
     {
         DirectX::XMMATRIX WorldMatrix;
-        float DeltaTime;
+        float UVOffset;
         float padding[3];              // 12바이트 패딩 (합쳐서 16바이트)
     };
 
@@ -91,7 +91,7 @@ public:
 
     void UpdateConstant(FVector Offset, float Scale = 1.0f);
 
-    void UpdateConstant(DirectX::XMMATRIX WorldMatrix, float DeltaTime = 0.f);
+    void UpdateConstant(DirectX::XMMATRIX WorldMatrix, float UVOffset = 0.f);
 
     void CreateTextrues();
 

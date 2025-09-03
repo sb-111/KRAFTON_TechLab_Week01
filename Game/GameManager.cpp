@@ -13,6 +13,7 @@
 #include "UBeanBugProjectile.h"
 #include <ctime>
 #include <cmath>
+#include "BackGround.h"
 
 UGameManager::UGameManager()
     : CurrentState(EGameState::MAIN)
@@ -64,6 +65,11 @@ void UGameManager::StartGame()
     FVector playerScale = { 0.05f, 0.05f, 0.05f };
 
     Player = new UPlayer(playerPosition, playerRotation, playerScale);
+
+    bg = new UBackGround();
+    bg->Location = { 0,0,0 };
+    bg->Rotation = { 0,0,0 };
+    bg->Scale = { 1,1,1 };
 
     // 게임 변수 초기화
     Score = 0;
@@ -138,6 +144,10 @@ void UGameManager::UpdateGameplay()
     }
 
     // 플레이어 업데이트
+    if (bg)
+    {
+        bg->Update(deltaTime);
+    } 
     if (Player)
     {
         Player->Update(deltaTime);
@@ -211,6 +221,10 @@ void UGameManager::Render(URenderer* renderer)
 
 void UGameManager::RenderGameObjects(URenderer* renderer)
 {
+    if (bg)
+    {
+        bg->Render(renderer, SphereVertexBuffer, SphereVertexCount);
+    }
     // 플레이어 렌더링
     if (Player && Player->bIsAlive)
     {

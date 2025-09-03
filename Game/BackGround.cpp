@@ -2,7 +2,9 @@
 
 void UBackGround::Update(float deltaTime)
 {
-    DeltaTime = deltaTime;
+    UVOffset += (deltaTime * 0.1f);
+
+    CalculateWorldMatrix();
 }
 
 void UBackGround::Render(URenderer* renderer, ID3D11Buffer* vertexBuffer, UINT numVertices)
@@ -11,7 +13,7 @@ void UBackGround::Render(URenderer* renderer, ID3D11Buffer* vertexBuffer, UINT n
     {
         Texture = renderer->Textures["Map"];
     }
-    renderer->UpdateConstant(this->WorldMatrix, DeltaTime);
+    renderer->UpdateConstant(this->WorldMatrix, UVOffset);
     renderer->UpdateTexture(Texture);
     renderer->RenderPrimitive(vertexBuffer, numVertices);
 }

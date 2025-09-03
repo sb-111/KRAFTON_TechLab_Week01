@@ -4,7 +4,7 @@
 class UBackGround : public UGameObject
 {
 public:
-	float DeltaTime = 0.f;
+	float UVOffset = 0.f;
 
 	virtual void Update(float deltaTime) override;
 	virtual void Render(URenderer* renderer, ID3D11Buffer* vertexBuffer, UINT numVertices) override;

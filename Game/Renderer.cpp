@@ -228,6 +228,7 @@ void URenderer::PrepareShader()
     if (ConstantBuffer)
     {
         DeviceContext->VSSetConstantBuffers(0, 1, &ConstantBuffer);
+        DeviceContext->PSSetConstantBuffers(0, 1, &ConstantBuffer);
     }
 
     // ÇÈ¼¿ ¼ÎÀÌ´õ¿¡ »ùÇÃ·¯¸¦ ¼³Á¤ÇÕ´Ï´Ù.
@@ -321,7 +322,7 @@ void URenderer::UpdateConstant(FVector Offset, float Scale)
     }
 }
 
-void URenderer::UpdateConstant(DirectX::XMMATRIX WorldMatrix, float DeltaTime)
+void URenderer::UpdateConstant(DirectX::XMMATRIX WorldMatrix, float UVOffset)
 {
     if (ConstantBuffer)
     {
@@ -331,7 +332,7 @@ void URenderer::UpdateConstant(DirectX::XMMATRIX WorldMatrix, float DeltaTime)
         FConstantWorld* constants = (FConstantWorld*)constantbufferMSR.pData;
         {
             constants->WorldMatrix = WorldMatrix;
-            constants->DeltaTime = DeltaTime;
+            constants->UVOffset = UVOffset;
         }
         DeviceContext->Unmap(ConstantBuffer, 0);
     }

@@ -2,7 +2,7 @@
 cbuffer constants : register(b0)
 {
     row_major matrix matWorld;
-    float deltaTime;
+    float offset;
 }
 
 struct VS_INPUT
@@ -36,9 +36,9 @@ float4 mainPS(PS_INPUT input) : SV_TARGET
 {
     float2 finalUV = input.tex;
 
-    if (deltaTime > 0.0f)
+    if (offset != 0.0f)
     {
-        finalUV.y += deltaTime * 0.2f;
+        finalUV.y -= offset * 0.2f;
         finalUV = frac(finalUV);
     }
     float4 textureColor = shaderTexture.Sample(samplerState, finalUV);

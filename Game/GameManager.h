@@ -102,6 +102,7 @@ private:
 
 	// 게임 오브젝트 관리
 	UPlayer* Player;
+    class UBackGround* bg;
 	std::vector<UEnemy*> Enemies;
 	std::vector<UItem*> Items;
 	std::vector<UProjectile*> Projectiles;
