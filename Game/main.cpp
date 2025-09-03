@@ -79,6 +79,8 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
 
     // 타이머 초기화
     UTimeManager::Instance().Initialize();
+    
+	bool bIsExit = false;
 
     while (bIsExit == false)
     {

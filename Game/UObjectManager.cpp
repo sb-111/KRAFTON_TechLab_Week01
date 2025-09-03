@@ -12,7 +12,7 @@ void UObjectManager::Initialize(size_t enemyPoolSize, size_t itemPoolSize)
 
 	ItemsPool.reserve(itemPoolSize);
 	for (size_t i = 0; i < itemPoolSize; i++) {
-		auto it = std::make_unique<UItem>(EItem::FlowerShield, FVector{ 0.f,0.f,0.f }, FVector{ 0.f,0.f,0.f }, FVector{ 0.f,0.f,0.f });
+		auto it = std::make_unique<UItem>(EItemType::FlowerShield, FVector{ 0.f,0.f,0.f }, FVector{ 0.f,0.f,0.f }, FVector{ 0.f,0.f,0.f });
 		it->bIsAlive = false;
 		ItemsPool.push_back(std::move(it));
 	}
@@ -78,7 +78,7 @@ UEnemy* UObjectManager::SpawnEnemy(const FVector& position, float speedMultiplie
 	return enemy;
 }
 
-UItem* UObjectManager::SpawnItem(EItem itemType, const FVector& position)
+UItem* UObjectManager::SpawnItem(EItemType itemType, const FVector& position)
 {
 	UItem* item = ActivateFromPool(ItemsPool);
 	if (!item)	return nullptr;

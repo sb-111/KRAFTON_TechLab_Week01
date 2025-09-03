@@ -20,7 +20,7 @@ public:
 
 	void SpawnPlayer(const FVector& position);
 	UEnemy* SpawnEnemy(const FVector& position, float speedMultiplier = 1.0f);
-	UItem* SpawnItem(EItem itemType, const FVector& position);
+	UItem* SpawnItem(EItemType itemType, const FVector& position);
 	// UProjectile* SpawnProjectile 만들어야함
 
 	void UpdateAllObjects(float deltaTime);
