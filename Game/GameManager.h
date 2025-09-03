@@ -28,7 +28,7 @@ public:
     }
 
     // 초기화 및 정리
-    void Initialize(ID3D11Buffer* sphereBuffer, UINT sphereVertCount);
+    void Initialize(ID3D11Buffer* sphereBuffer, UINT sphereVertCount, URenderer* renderer);
     void Cleanup();
 
     // 게임 제어
@@ -89,6 +89,7 @@ public:
     // 아이템 드롭 확률
     bool ShouldDropItem(UEnemy* enemy);
     int SelectItemType();
+    std::string ItemTypeToString(EItemType itemType);
 
     // 디버그 정보
     int GetTotalObjectCount() const;
@@ -134,6 +135,7 @@ private:
     // 렌더링 리소스
     ID3D11Buffer* SphereVertexBuffer;
     UINT SphereVertexCount;
+    URenderer* Renderer;
 
     const float WORLD_LEFT = -1.0f;
     const float WORLD_RIGHT = 1.0f;

@@ -75,7 +75,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
     ID3D11Buffer* vertexBufferCube = renderer.CreateVertexBuffer(cube_texture_vertices, sizeof(cube_texture_vertices));
 
 	// 게임 매니저 초기화
-	UGameManager::Instance().Initialize(vertexBufferCube, numVerticesCube);
+	UGameManager::Instance().Initialize(vertexBufferCube, numVerticesCube, &renderer);
 
     // 타이머 초기화
     UTimeManager::Instance().Initialize();

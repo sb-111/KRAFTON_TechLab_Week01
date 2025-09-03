@@ -41,10 +41,11 @@ UGameManager::UGameManager()
 }
 
 
-void UGameManager::Initialize(ID3D11Buffer* sphereBuffer, UINT sphereVertCount)
+void UGameManager::Initialize(ID3D11Buffer* sphereBuffer, UINT sphereVertCount, URenderer* renderer)
 {
     SphereVertexBuffer = sphereBuffer;
     SphereVertexCount = sphereVertCount;
+    Renderer = renderer;
 
     // 랜덤 시드 설정
     RandomGen.seed(static_cast<unsigned int>(time(nullptr)));
@@ -65,11 +66,13 @@ void UGameManager::StartGame()
     FVector playerScale = { 0.05f, 0.05f, 0.05f };
 
     Player = new UPlayer(playerPosition, playerRotation, playerScale);
+    Player->Texture = Renderer->Textures["Player"];
 
     bg = new UBackGround();
     bg->Location = { 0,0,0 };
     bg->Rotation = { 0,0,0 };
     bg->Scale = { 1,1,1 };
+    bg->Texture = Renderer->Textures["Map"];
 
     // 게임 변수 초기화
     Score = 0;
@@ -221,10 +224,21 @@ void UGameManager::Render(URenderer* renderer)
 
 void UGameManager::RenderGameObjects(URenderer* renderer)
 {
+    // 백그라운드 렌더링
     if (bg)
     {
         bg->Render(renderer, SphereVertexBuffer, SphereVertexCount);
     }
+
+    // 투사체 렌더링
+    for (auto projectile : Projectiles)
+    {
+        if (projectile && projectile->bIsAlive)
+        {
+            projectile->Render(renderer, SphereVertexBuffer, SphereVertexCount);
+        }
+    }
+
     // 플레이어 렌더링
     if (Player && Player->bIsAlive)
     {
@@ -246,15 +260,6 @@ void UGameManager::RenderGameObjects(URenderer* renderer)
         if (item && item->bIsAlive)
         {
             item->Render(renderer, SphereVertexBuffer, SphereVertexCount);
-        }
-    }
-
-    // 투사체 렌더링
-    for (auto projectile : Projectiles)
-    {
-        if (projectile && projectile->bIsAlive)
-        {
-            projectile->Render(renderer, SphereVertexBuffer, SphereVertexCount);
         }
     }
 }
@@ -327,6 +332,8 @@ void UGameManager::SpawnEnemy()
     FVector enemyScale = { 0.05f, 0.05f, 0.05f };
 
     UEnemy* newEnemy = new UEnemy(enemyPosition, enemyVelocity);
+    newEnemy->Texture = Renderer->Textures["Enemy"];
+
 
     // 스피드 배율 적용
     newEnemy->Velocity.y *= EnemySpeedMultiplier;
@@ -350,8 +357,12 @@ void UGameManager::SpawnItem()
     FVector itemVelocity = { 0.5f, -0.5f, 0.0f };   // 얘도 랜덤
     FVector itemScale = { 0.04f, 0.04f, 0.04f };
 
-    int itemType = SelectItemType();
-	UItem* newItem = new UItem(static_cast<EItemType>(itemType), itemPosition, itemRotation, itemVelocity, itemScale);
+    int uItemType = SelectItemType();
+    EItemType itemType = static_cast<EItemType>(uItemType);
+	UItem* newItem = new UItem(itemType, itemPosition, itemRotation, itemVelocity, itemScale);
+    std::string itemTypeString = ItemTypeToString(itemType);
+    newItem->Texture = Renderer->Textures[itemTypeString];
+
     Items.push_back(newItem);
 }
 
@@ -604,6 +615,23 @@ int UGameManager::SelectItemType()
 {
 	int itemTypeCount = 4; // FlowerShield, BeeMisile, BabyBug, BeanBug
     return RandomInt(RandomGen) % itemTypeCount;
+}
+
+std::string UGameManager::ItemTypeToString(EItemType itemType)
+{
+    switch (itemType)
+    {
+    case EItemType::FlowerShield:
+        return "FlowerShield";
+    case EItemType::BeeMisile:
+        return "BeeMisile";
+    case EItemType::BabyBug:
+        return "BabyBug";
+    case EItemType::BeanBug:
+        return "BeanBug";
+    default:
+        return "Unknown";
+    }
 }
 
 int UGameManager::GetTotalObjectCount() const
