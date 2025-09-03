@@ -173,6 +173,7 @@ UProjectile* UObjectManager::SpawnProjectile(EProjectileType type, UGameObject* 
 			break;
 		case EProjectileType::BeanBugProjectile:
 			projectile->Scale = { 0.1f, 0.1f, 0.1f };
+			projectile->SetShouldBounce(true);
 			break;
 		}
 	}

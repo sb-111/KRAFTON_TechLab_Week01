@@ -31,6 +31,7 @@ public:
 	virtual void HandleWallBounce() {}
 
 	bool GetShouldBounce() { return bShouldBounce; }
+	void SetShouldBounce(bool shouldBounce) { bShouldBounce = shouldBounce; }
 	EProjectileType GetProjectileType() { return type; }
 	void SetProjectileType(EProjectileType newType) { type = newType; }
 };
