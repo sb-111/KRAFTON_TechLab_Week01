@@ -259,7 +259,7 @@ ID3D11Buffer* URenderer::CreateVertexBuffer(FVertexSimple* vertices, UINT byteWi
 
     Device->CreateBuffer(&vertexbufferdesc, &vertexbufferSRD, &vertexBuffer);
 
-
+    //Should Remove
     CreateTextrues();
     return vertexBuffer;
 }
@@ -364,7 +364,7 @@ HRESULT URenderer::CreateTextureFromFile(ID3D11Device* device, const std::wstrin
     {
         return hr;
     }
-
+    //md.format = DirectX::MakeSRGB(md.format);
     hr = DirectX::CreateShaderResourceView(device, img.GetImages(), img.GetImageCount(), md, ppSRV);
 
     return hr;
