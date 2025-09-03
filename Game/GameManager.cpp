@@ -366,14 +366,52 @@ void UGameManager::SpawnItem()
     Items.push_back(newItem);
 }
 
+constexpr double PI = 3.14159265358979323846;
+
 void UGameManager::SpawnProjectile(EItemType type, UGameObject* owner)
 {
-    UProjectile* newProjectile;
+    /*UProjectile* newProjectile;
 
-    newProjectile = new UBeanBugProjectile(
-        EProjectileType::BeanBugProjectile,
+    newProjectile = new UBabyBugProjectile(
+        EProjectileType::BabyBugProjectile,
 		owner->Location, { 0.0f,0.0f,0.0f }, { 0.1f, 0.1f, 0.1f }, owner->Velocity
-    );
+    );*/
+
+    constexpr int NumProjectiles = 50;
+    constexpr float AngleStep = 15.0f; // degrees
+    constexpr float DelayStepSeconds = 0.1f;
+    constexpr float Speed = 0.5f;
+
+    float tmp = 0.1f;
+    for (int i = 0; i < NumProjectiles; ++i) {
+        float angleDegrees = i * AngleStep;
+        float angleRadians = angleDegrees * (PI / 180.0f);
+
+        FVector direction = {
+            std::cos(angleRadians),
+            std::sin(angleRadians),
+            0.0f
+        };
+
+        FVector velocity = {
+            direction.x * Speed,
+            direction.y * Speed,
+            direction.z * Speed
+        };
+
+        UProjectile* newProjectile = new UBabyBugProjectile(
+            EProjectileType::BabyBugProjectile,
+            owner,
+            owner->Location,
+            { 0.0f,0.0f,0.0f }, { 0.02f, 0.02f, 0.02f },
+            velocity,
+            tmp * i
+        );
+        Projectiles.push_back(newProjectile);
+
+
+    }
+    float ww = 0.0f;
 
     /*switch (type)
     {
@@ -405,7 +443,7 @@ void UGameManager::SpawnProjectile(EItemType type, UGameObject* owner)
         break;
     }*/
 
-    Projectiles.push_back(newProjectile);
+    /*Projectiles.push_back(newProjectile);*/
 }
 
 void UGameManager::CheckCollisions()
