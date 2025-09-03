@@ -1,9 +1,31 @@
 #include "UBabyBugProjectile.h"
+#include "TimeManager.h"
 
 void UBabyBugProjectile::Update(float deltaTime)
 {
+	currentTime += UTimeManager::Instance().GetDeltaTime();
+
+	if (currentTime < departTime)
+		return;
+
+	if (!bIsFirstTime)
+	{
+		this->Location.x = this->owner->Location.x;
+		this->Location.y = this->owner->Location.y;
+		bIsFirstTime = true;
+	}
+	this->Location.x += this->Velocity.x * deltaTime;
+	this->Location.y += this->Velocity.y * deltaTime;
 }
 
 void UBabyBugProjectile::OnCollision(UGameObject* other)
 {
+}
+
+void UBabyBugProjectile::Render(URenderer* renderer, ID3D11Buffer* vertexBuffer, UINT numVertices)
+{
+	if (currentTime < departTime)
+		return;
+
+	UGameObject::Render(renderer, vertexBuffer, numVertices);
 }
