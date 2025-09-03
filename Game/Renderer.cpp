@@ -341,6 +341,7 @@ void URenderer::CreateTextrues()
 {
     ID3D11ShaderResourceView* playerTexture = nullptr;
     ID3D11ShaderResourceView* enemyTexture = nullptr;
+    ID3D11ShaderResourceView* mapTexture = nullptr;
 
     HRESULT hr = CreateTextureFromFile(Device, L"Player.png", &playerTexture);
     if (SUCCEEDED(hr))
@@ -352,6 +353,12 @@ void URenderer::CreateTextrues()
     if (SUCCEEDED(hr))
     {
         Textures["Enemy"] = enemyTexture;
+    }
+
+    hr = CreateTextureFromFile(Device, L"Map.png", &mapTexture);
+    if (SUCCEEDED(hr))
+    {
+        Textures["Map"] = mapTexture;
     }
 }
 
@@ -365,7 +372,6 @@ HRESULT URenderer::CreateTextureFromFile(ID3D11Device* device, const std::wstrin
     {
         return hr;
     }
-    //md.format = DirectX::MakeSRGB(md.format);
     hr = DirectX::CreateShaderResourceView(device, img.GetImages(), img.GetImageCount(), md, ppSRV);
 
     return hr;
