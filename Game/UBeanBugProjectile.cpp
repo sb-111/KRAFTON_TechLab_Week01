@@ -1,6 +1,6 @@
 #include "UBeanBugProjectile.h"
 #include "UEnemy.h"
-#include "TimeManager.h"
+#include "UTimeManager.h"
 void UBeanBugProjectile::Update(float deltaTime)
 {
 	currentTime += UTimeManager::Instance().GetDeltaTime();

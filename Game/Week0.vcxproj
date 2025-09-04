@@ -127,9 +127,9 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClCompile Include="BackGround.cpp" />
-    <ClCompile Include="GameManager.cpp" />
-    <ClCompile Include="GameObject.cpp" />
+    <ClCompile Include="UBackGround.cpp" />
+    <ClCompile Include="UGameManager.cpp" />
+    <ClCompile Include="UGameObject.cpp" />
     <ClCompile Include="ImGui\imgui.cpp" />
     <ClCompile Include="ImGui\imgui_demo.cpp" />
     <ClCompile Include="ImGui\imgui_draw.cpp" />
@@ -149,8 +149,8 @@
     <ClCompile Include="UItem.cpp" />
     <ClCompile Include="UObjectManager.cpp" />
     <ClCompile Include="UPlayer.cpp" />
-    <ClCompile Include="Renderer.cpp" />
-    <ClCompile Include="TimeManager.cpp" />
+    <ClCompile Include="URenderer.cpp" />
+    <ClCompile Include="UTimeManager.cpp" />
     <ClCompile Include="UProjectile.cpp" />
   </ItemGroup>
   <ItemGroup>
@@ -168,9 +168,9 @@
     </FxCompile>
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="BackGround.h" />
-    <ClInclude Include="GameManager.h" />
-    <ClInclude Include="GameObject.h" />
+    <ClInclude Include="UBackGround.h" />
+    <ClInclude Include="UGameManager.h" />
+    <ClInclude Include="UGameObject.h" />
     <ClInclude Include="ImGui\imconfig.h" />
     <ClInclude Include="ImGui\imgui.h" />
     <ClInclude Include="ImGui\imgui_impl_dx11.h" />
@@ -179,7 +179,7 @@
     <ClInclude Include="ImGui\imstb_rectpack.h" />
     <ClInclude Include="ImGui\imstb_textedit.h" />
     <ClInclude Include="ImGui\imstb_truetype.h" />
-    <ClInclude Include="InputManager.h" />
+    <ClInclude Include="UInputManager.h" />
     <ClInclude Include="Mesh.h" />
     <ClInclude Include="ResourceManager.h" />
     <ClInclude Include="Shader.h" />
@@ -192,10 +192,9 @@
     <ClInclude Include="UEnemy.h" />
     <ClInclude Include="UObjectManager.h" />
     <ClInclude Include="UPlayer.h" />
-    <ClInclude Include="Primitive.h" />
-    <ClInclude Include="Renderer.h" />
+    <ClInclude Include="URenderer.h" />
     <ClInclude Include="Sphere.h" />
-    <ClInclude Include="TimeManager.h" />
+    <ClInclude Include="UTimeManager.h" />
     <ClInclude Include="UProjectile.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />

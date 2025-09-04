@@ -1,7 +1,7 @@
 #include "UObjectManager.h"
-#include "GameManager.h"
-#include "Renderer.h"
-#include "TimeManager.h"
+#include "UGameManager.h"
+#include "URenderer.h"
+#include "UTimeManager.h"
 #include "UPlayer.h"
 #include "UEnemy.h"
 #include "UItem.h"
@@ -9,7 +9,7 @@
 #include "UBeeMisileProjectile.h"
 #include "UBabyBugProjectile.h"
 #include "UBeanBugProjectile.h"
-#include "BackGround.h"
+#include "UBackGround.h"
 #include <cmath>
 
 UObjectManager::~UObjectManager()

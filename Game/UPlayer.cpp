@@ -1,8 +1,8 @@
 #include "UPlayer.h"
 #include "UItem.h"
 #include "UProjectile.h"
-#include "TimeManager.h"
-#include "InputManager.h"
+#include "UTimeManager.h"
+#include "UInputManager.h"
 
 void UPlayer::OnCollision(UGameObject* other)
 {

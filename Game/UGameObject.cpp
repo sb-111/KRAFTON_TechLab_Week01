@@ -1,4 +1,4 @@
-#include "GameObject.h"
+#include "UGameObject.h"
 
 // sphere °¡Á¤
 bool UGameObject::CheckCollision(UGameObject* other)

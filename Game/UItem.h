@@ -1,5 +1,6 @@
 #pragma once
-#include "GameObject.h"
+#include "UGameObject.h"
+
 enum class EItemType
 {
 	FlowerShield,

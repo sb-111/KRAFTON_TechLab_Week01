@@ -1,6 +1,5 @@
 #pragma once
-#include "Primitive.h"
-#include "Renderer.h"
+#include "URenderer.h"
 
 // Abstract
 class UGameObject

@@ -1,5 +1,5 @@
 #pragma once
-#include "GameObject.h"
+#include "UGameObject.h"
 class UPlayer : public UGameObject {
 private:
 	float Speed = 1.0f;

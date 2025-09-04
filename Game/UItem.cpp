@@ -1,5 +1,5 @@
 #include "UItem.h"
-#include "GameManager.h"
+#include "UGameManager.h"
 #include "UPlayer.h"
 
 void UItem::OnCollision(UGameObject* other)
