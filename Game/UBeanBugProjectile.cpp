@@ -9,6 +9,8 @@ void UBeanBugProjectile::BeginPlay()
 	Mesh = UResourceManager::Instance().GetMesh(L"Cube");
 	Shader = UResourceManager::Instance().GetShader(L"Default");
 }
+#include "USoundManager.h"
+
 void UBeanBugProjectile::Update(float deltaTime)
 {
 	currentTime += UTimeManager::Instance().GetDeltaTime();
@@ -29,24 +31,28 @@ void UBeanBugProjectile::Update(float deltaTime)
 	{
 		if (this->Location.x > 1.0f - this->Scale.x)
 		{
+			USoundManager::Instance().PlaySfx("beanbug_wall_collision");
 			this->Location.x = 1.0f - this->Scale.x;
 			this->Velocity.x *= -1.0f;
 			BounceCount++;
 		}
 		if (this->Location.x < -1.0f + this->Scale.x)
 		{
+			USoundManager::Instance().PlaySfx("beanbug_wall_collision");
 			this->Location.x = -1.0f + this->Scale.x;
 			this->Velocity.x *= -1.0f;
 			BounceCount++;
 		}
 		if (this->Location.y > 1.0f - this->Scale.y)
 		{
+			USoundManager::Instance().PlaySfx("beanbug_wall_collision");
 			this->Location.y = 1.0f - this->Scale.y;
 			this->Velocity.y *= -1.0f;
 			BounceCount++;
 		}
 		if (this->Location.y < -1.0f + this->Scale.y)
 		{
+			USoundManager::Instance().PlaySfx("beanbug_wall_collision");
 			this->Location.y = -1.0f + this->Scale.y;
 			this->Velocity.y *= -1.0f;
 			BounceCount++;

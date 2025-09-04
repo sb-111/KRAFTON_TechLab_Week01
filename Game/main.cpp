@@ -7,6 +7,7 @@
 #include "Sphere.h"
 #include "UPlayer.h"
 #include "UResourceManager.h"
+#include "USoundManager.h"
 
 extern LRESULT ImGui_ImplWin32_WndProcHandler(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam);
 
@@ -76,6 +77,18 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
 
     // 타이머 초기화
     UTimeManager::Instance().Initialize();
+
+    // 사운드 초기화
+    if (!USoundManager::Instance().Initialize())
+    {
+        return -1;
+    }
+    USoundManager::Instance().LoadSound(_T("BGM.wav"), "bgm_main");
+    USoundManager::Instance().LoadSound(_T("fx_enemy_dead.wav"), "enemy_dead");
+    USoundManager::Instance().LoadSound(_T("fx_babybug_projectile.wav"), "babybug_projectile");
+    USoundManager::Instance().LoadSound(_T("fx_beanbug_wall_collision.wav"), "beanbug_wall_collision");
+    USoundManager::Instance().LoadSound(_T("fx_FlowerShield_projectile.wav"), "FlowerShield_projectile");
+    USoundManager::Instance().LoadSound(_T("fx_beemissile_projectile.wav"), "beemissile_projectile");
 
     bool bIsExit = false;
 
@@ -160,5 +173,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
     // D3D11 소멸 시키는 함수를 호출합니다.
     renderer.Release();
 
+    // 사운드 해제
+    USoundManager::Instance().Release();
     return 0;
 }
