@@ -21,6 +21,8 @@ void UBackGround::Render(URenderer* renderer, ID3D11Buffer* vertexBuffer, UINT n
 {
     renderer->UpdateShader(Shader);
     renderer->UpdateConstant(this->WorldMatrix, UVOffset);
+    if (!Texture)
+        return;
     renderer->UpdateTexture(Texture);
     if (!Mesh)
         return;

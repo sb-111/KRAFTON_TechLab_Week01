@@ -40,6 +40,11 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
 
 int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine, int nShowCmd)
 {
+    HRESULT hr = CoInitializeEx(nullptr, COINIT_MULTITHREADED);
+    if (FAILED(hr)) {
+        return -1;
+    }
+
     // 윈도우 클래스 이름
     WCHAR WindowClass[] = L"JungleWindowClass";
 
@@ -172,5 +177,8 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
 
     // 사운드 해제
     USoundManager::Instance().Release();
+
+    CoUninitialize();
+
     return 0;
 }

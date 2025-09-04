@@ -47,7 +47,11 @@ ID3D11ShaderResourceView* UResourceManager::GetTextures(const std::wstring& Name
 	{
 		LoadTextures(Name);
 	}
-	return Textures[Name];
+
+	if (Textures.find(Name) != Textures.end())
+	{
+		return Textures[Name];
+	}
 }
 
 void UResourceManager::LoadTextures(const std::wstring& Name)
@@ -75,9 +79,9 @@ UShader* UResourceManager::GetShader(const std::wstring& Name)
 
 void UResourceManager::CreateDefaultTextures()
 {
-	LoadTextures(L"Player");
-	LoadTextures(L"Enemy");
-	LoadTextures(L"Map");
+	GetTextures(L"Player");
+	GetTextures(L"Enemy");
+	GetTextures(L"Map");
 }
 
 void UResourceManager::CreateDefaultMesh()
