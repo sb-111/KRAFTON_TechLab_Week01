@@ -141,7 +141,7 @@ void UGameManager::UpdateGameplay()
     {
         SpawnItem();
         ItemSpawnTimer = 0.0f;
-        NextItemSpawn = 2.0f + RandomFloat(RandomGen) * 4.0f;
+        NextItemSpawn = 3.0f + RandomFloat(RandomGen) * 4.0f;
     }
 
     // 충돌 체크
@@ -428,7 +428,7 @@ void UGameManager::UpdateDifficulty()
 void UGameManager::CheckLevelCompletion()
 {
     // 일정 시간이 지나면 다음 레벨
-    if (LevelTimer > 15.0f)
+    if (LevelTimer > 7.0f)
     {
         NextLevel();
     }
