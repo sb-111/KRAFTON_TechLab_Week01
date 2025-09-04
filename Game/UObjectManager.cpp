@@ -45,6 +45,7 @@ void UObjectManager::Initialize(size_t enemyPoolSize, size_t itemPoolSize, size_
     {
         EProjectileType type = static_cast<EProjectileType>(i % 4);
         auto projectile = CreateProjectileByType(type);
+        projectile->BeginPlay();
         projectile->bIsAlive = false;
         ProjectilePool.push(std::move(projectile));
     }
@@ -199,7 +200,6 @@ UProjectile* UObjectManager::SpawnProjectile(EProjectileType type, UGameObject* 
                 break;
             }
 
-            projectile->BeginPlay();
             ActiveProjectiles.push_back(std::move(projectile));
         }
         else 

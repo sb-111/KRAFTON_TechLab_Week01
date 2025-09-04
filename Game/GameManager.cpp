@@ -264,6 +264,11 @@ void UGameManager::SpawnItem()
     EItemType itemType = static_cast<EItemType>(uItemType);
 
     UItem* newItem = UObjectManager::Instance().SpawnItem(itemType, itemPosition);
+    //if (newItem)
+    //{
+    //    std::string itemTypeString = ItemTypeToString(itemType);
+    //    newItem->Texture = Renderer->Textures[itemTypeString];
+    //}
 }
 
 void UGameManager::SpawnProjectile(EItemType type, UGameObject* owner)
@@ -292,12 +297,12 @@ void UGameManager::SpawnProjectile(EItemType type, UGameObject* owner)
     }
 
     UProjectile* newProjectile = UObjectManager::Instance().SpawnProjectile(projectileType, owner);
-    if (newProjectile)
-    {
-        // 투사체별로 텍스처 설정
-        std::string textureKey = ProjectileTypeToString(projectileType);
-        newProjectile->Texture = Renderer->Textures[textureKey];
-    }
+    //if (newProjectile)
+    //{
+    //    // 투사체별로 텍스처 설정
+    //    std::string textureKey = ProjectileTypeToString(projectileType);
+    //    newProjectile->Texture = Renderer->Textures[textureKey];
+    //}
 }
 
 void UGameManager::CheckCollisions()
