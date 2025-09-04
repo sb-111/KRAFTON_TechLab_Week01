@@ -521,11 +521,9 @@ void UGameManager::SpawnBabyBugProjectiles(UGameObject* owner)
         }
 
         newProjectile->Rotation.z += deltaAngle;
-
         if (newProjectile)
         {
-            std::string textureKey = ProjectileTypeToString(EProjectileType::BabyBugProjectile);
-            newProjectile->Texture = Renderer->Textures[textureKey];
+            newProjectile->BeginPlay();
         }
     }
 }
