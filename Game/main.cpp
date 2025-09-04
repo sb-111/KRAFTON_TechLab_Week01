@@ -79,10 +79,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
     UTimeManager::Instance().Initialize();
 
     // 사운드 초기화
-    if (!USoundManager::Instance().Initialize())
-    {
-        return -1;
-    }
+    USoundManager::Instance().Initialize();
     USoundManager::Instance().LoadSound(_T("BGM.wav"), "bgm_main");
     USoundManager::Instance().LoadSound(_T("fx_enemy_dead.wav"), "enemy_dead");
     USoundManager::Instance().LoadSound(_T("fx_babybug_projectile.wav"), "babybug_projectile");
