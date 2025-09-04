@@ -10,33 +10,7 @@ void URenderer::Create(HWND hWindow)
     CreateFrameBuffer();
 
     // 래스터라이저 상태 생성
-    CreateRasterizerState();
-
-    // 깊이 스텐실 버퍼 및 블렌드 상태는 이 코드에서는 다루지 않음
-    // 블렌딩 상태 생성 (기존 래스터라이저 상태 생성 다음에)
-    D3D11_BLEND_DESC blendDesc = {};
-    blendDesc.RenderTarget[0].BlendEnable = TRUE;
-    blendDesc.RenderTarget[0].SrcBlend = D3D11_BLEND_SRC_ALPHA;
-    blendDesc.RenderTarget[0].DestBlend = D3D11_BLEND_INV_SRC_ALPHA;
-    blendDesc.RenderTarget[0].BlendOp = D3D11_BLEND_OP_ADD;
-    blendDesc.RenderTarget[0].SrcBlendAlpha = D3D11_BLEND_ONE;
-    blendDesc.RenderTarget[0].DestBlendAlpha = D3D11_BLEND_ZERO;
-    blendDesc.RenderTarget[0].BlendOpAlpha = D3D11_BLEND_OP_ADD;
-    blendDesc.RenderTarget[0].RenderTargetWriteMask = D3D11_COLOR_WRITE_ENABLE_ALL;
-
-    Device->CreateBlendState(&blendDesc, &BlendState);
-
-    //샘플러 상태 생성
-    D3D11_SAMPLER_DESC sampDesc = {};
-    sampDesc.Filter = D3D11_FILTER_MIN_MAG_MIP_LINEAR;
-    sampDesc.AddressU = D3D11_TEXTURE_ADDRESS_BORDER;
-    sampDesc.AddressV = D3D11_TEXTURE_ADDRESS_BORDER;
-    sampDesc.AddressW = D3D11_TEXTURE_ADDRESS_BORDER;
-    sampDesc.ComparisonFunc = D3D11_COMPARISON_NEVER;
-    sampDesc.MinLOD = 0;
-    sampDesc.MaxLOD = D3D11_FLOAT32_MAX;
-
-    Device->CreateSamplerState(&sampDesc, &SamplerState);
+    CreateStates();
 }
 
 void URenderer::CreateDeviceAndSwapChain(HWND hWindow)
@@ -121,33 +95,65 @@ void URenderer::ReleaseFrameBuffer()
         FrameBufferRTV->Release();
         FrameBufferRTV = nullptr;
     }
+
+    DeviceContext->OMSetRenderTargets(0, nullptr, nullptr);
 }
 
-void URenderer::CreateRasterizerState()
+void URenderer::CreateStates()
 {
+    //레스터라이저
     D3D11_RASTERIZER_DESC rasterizerdesc = {};
     rasterizerdesc.FillMode = D3D11_FILL_SOLID; // 채우기 모드
     rasterizerdesc.CullMode = D3D11_CULL_BACK; // 백 페이스 컬링
-
     Device->CreateRasterizerState(&rasterizerdesc, &RasterizerState);
+
+    //블렌딩
+    D3D11_BLEND_DESC blendDesc = {};
+    blendDesc.RenderTarget[0].BlendEnable = TRUE;
+    blendDesc.RenderTarget[0].SrcBlend = D3D11_BLEND_SRC_ALPHA;
+    blendDesc.RenderTarget[0].DestBlend = D3D11_BLEND_INV_SRC_ALPHA;
+    blendDesc.RenderTarget[0].BlendOp = D3D11_BLEND_OP_ADD;
+    blendDesc.RenderTarget[0].SrcBlendAlpha = D3D11_BLEND_ONE;
+    blendDesc.RenderTarget[0].DestBlendAlpha = D3D11_BLEND_ZERO;
+    blendDesc.RenderTarget[0].BlendOpAlpha = D3D11_BLEND_OP_ADD;
+    blendDesc.RenderTarget[0].RenderTargetWriteMask = D3D11_COLOR_WRITE_ENABLE_ALL;
+    Device->CreateBlendState(&blendDesc, &BlendState);
+
+    //샘플러
+    D3D11_SAMPLER_DESC sampDesc = {};
+    sampDesc.Filter = D3D11_FILTER_MIN_MAG_MIP_LINEAR;
+    sampDesc.AddressU = D3D11_TEXTURE_ADDRESS_BORDER;
+    sampDesc.AddressV = D3D11_TEXTURE_ADDRESS_BORDER;
+    sampDesc.AddressW = D3D11_TEXTURE_ADDRESS_BORDER;
+    sampDesc.ComparisonFunc = D3D11_COMPARISON_NEVER;
+    sampDesc.MinLOD = 0;
+    sampDesc.MaxLOD = D3D11_FLOAT32_MAX;
+    Device->CreateSamplerState(&sampDesc, &SamplerState);
 }
 
-void URenderer::ReleaseRasterizerState()
+void URenderer::ReleaseState()
 {
     if (RasterizerState)
     {
         RasterizerState->Release();
         RasterizerState = nullptr;
     }
+    if (BlendState)
+    {
+        BlendState->Release();
+        BlendState = nullptr;
+    }
+    if (SamplerState)
+    {
+        SamplerState->Release();
+        SamplerState = nullptr;
+    }
 }
 
 void URenderer::Release()
 {
-    RasterizerState->Release();
-
-    // 렌더 타겟을 초기화
-    DeviceContext->OMSetRenderTargets(0, nullptr, nullptr);
-
+    ReleaseState();
+    ReleaseConstantBuffer();
     ReleaseFrameBuffer();
     ReleaseDeviceAndSwapChain();
 }

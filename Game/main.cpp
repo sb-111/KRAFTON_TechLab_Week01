@@ -158,7 +158,6 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
     ImGui::DestroyContext();
 
     // D3D11 소멸 시키는 함수를 호출합니다.
-    renderer.ReleaseConstantBuffer();
     renderer.Release();
 
     return 0;
