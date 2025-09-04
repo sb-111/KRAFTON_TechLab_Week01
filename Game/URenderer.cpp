@@ -106,8 +106,6 @@ void URenderer::CreateFrameBuffer()
     framebufferRTVdesc.ViewDimension = D3D11_RTV_DIMENSION_TEXTURE2D; // 2D 텍스처
 
     Device->CreateRenderTargetView(FrameBuffer, &framebufferRTVdesc, &FrameBufferRTV);
-
-    CreateShader();
 }
 
 void URenderer::ReleaseFrameBuffer()
@@ -159,55 +157,6 @@ void URenderer::SwapBuffer()
     SwapChain->Present(1, 0); // 1: VSync 활성화
 }
 
-void URenderer::CreateShader()
-{
-    ID3DBlob* vertexshaderCSO;
-    ID3DBlob* pixelshaderCSO;
-
-    D3DCompileFromFile(L"ShaderW1.hlsl", nullptr, nullptr, "mainVS", "vs_5_0", 0, 0, &vertexshaderCSO, nullptr);
-
-    Device->CreateVertexShader(vertexshaderCSO->GetBufferPointer(), vertexshaderCSO->GetBufferSize(), nullptr, &SimpleVertexShader);
-
-    D3DCompileFromFile(L"ShaderW1.hlsl", nullptr, nullptr, "mainPS", "ps_5_0", 0, 0, &pixelshaderCSO, nullptr);
-
-    Device->CreatePixelShader(pixelshaderCSO->GetBufferPointer(), pixelshaderCSO->GetBufferSize(), nullptr, &SimplePixelShader);
-
-    D3D11_INPUT_ELEMENT_DESC layout[] =
-    {
-        { "POSITION", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, 0, D3D11_INPUT_PER_VERTEX_DATA, 0 },
-        //{ "COLOR", 0, DXGI_FORMAT_R32G32B32A32_FLOAT, 0, 12, D3D11_INPUT_PER_VERTEX_DATA, 0 },
-        { "TEXCOORD", 0, DXGI_FORMAT_R32G32_FLOAT, 0, 12, D3D11_INPUT_PER_VERTEX_DATA, 0 },
-    };
-
-    Device->CreateInputLayout(layout, ARRAYSIZE(layout), vertexshaderCSO->GetBufferPointer(), vertexshaderCSO->GetBufferSize(), &SimpleInputLayout);
-
-    Stride = sizeof(FVertexTexture);
-
-    vertexshaderCSO->Release();
-    pixelshaderCSO->Release();
-}
-
-void URenderer::ReleaseShader()
-{
-    if (SimpleInputLayout)
-    {
-        SimpleInputLayout->Release();
-        SimpleInputLayout = nullptr;
-    }
-
-    if (SimplePixelShader)
-    {
-        SimplePixelShader->Release();
-        SimplePixelShader = nullptr;
-    }
-
-    if (SimpleVertexShader)
-    {
-        SimpleVertexShader->Release();
-        SimpleVertexShader = nullptr;
-    }
-}
-
 void URenderer::Prepare()
 {
     DeviceContext->ClearRenderTargetView(FrameBufferRTV, ClearColor);
@@ -237,7 +186,7 @@ void URenderer::PrepareRender()
     }
 }
 
-void URenderer::RenderPrimitive(ID3D11Buffer* pBuffer, UINT numVertices)
+void URenderer::RenderPrimitive(ID3D11Buffer* pBuffer, UINT numVertices, UINT Stride)
 {
     UINT offset = 0;
     DeviceContext->IASetVertexBuffers(0, 1, &pBuffer, &Stride, &offset);
@@ -297,128 +246,11 @@ void URenderer::UpdateConstant(DirectX::XMMATRIX WorldMatrix, float UVOffset)
     }
 }
 
-//Deprecated
-void URenderer::CreateDefaultTextrues()
-{
-    ID3D11ShaderResourceView* playerTexture = nullptr;
-    ID3D11ShaderResourceView* enemyTexture = nullptr;
-    ID3D11ShaderResourceView* mainMenuTexture = nullptr;
-    ID3D11ShaderResourceView* mapTexture = nullptr;
-
-    ID3D11ShaderResourceView* FlowerShieldTexture = nullptr;
-    ID3D11ShaderResourceView* BeeMisileTexture = nullptr;
-    ID3D11ShaderResourceView* BabyBugTexture = nullptr;
-    ID3D11ShaderResourceView* BeanBugTexture = nullptr;
-
-    ID3D11ShaderResourceView* FlowerShieldProjectileTexture = nullptr;
-    ID3D11ShaderResourceView* BeeMisileProjectileTexture = nullptr;
-    ID3D11ShaderResourceView* BabyBugProjectileTexture = nullptr;
-    ID3D11ShaderResourceView* BeanBugProjectileTexture = nullptr;
-
-
-    HRESULT hr = CreateTextureFromFile(Device, L"Player.png", &playerTexture);
-    if (SUCCEEDED(hr))
-    {
-        Textures["Player"] = playerTexture;
-    }
-
-    hr = CreateTextureFromFile(Device, L"Enemy.png", &enemyTexture);
-    if (SUCCEEDED(hr))
-    {
-        Textures["Enemy"] = enemyTexture;
-    }
-
-    hr = CreateTextureFromFile(Device, L"MainMenu.png", &mainMenuTexture);
-    if (SUCCEEDED(hr))
-    {
-        Textures["MainMenu"] = mainMenuTexture;
-    }
-    hr = CreateTextureFromFile(Device, L"Map.png", &mapTexture);
-    if (SUCCEEDED(hr))
-    {
-        Textures["Map"] = mapTexture;
-    }
-
-    hr = CreateTextureFromFile(Device, L"FlowerShield.png", &FlowerShieldTexture);
-    if (SUCCEEDED(hr))
-    {
-        Textures["FlowerShield"] = FlowerShieldTexture;
-    }
-    hr = CreateTextureFromFile(Device, L"FlowerShieldProjectile.png", &FlowerShieldProjectileTexture);
-    if (SUCCEEDED(hr))
-    {
-        Textures["FlowerShieldProjectile"] = FlowerShieldProjectileTexture;
-    }
-
-    hr = CreateTextureFromFile(Device, L"BeeMisile.png", &BeeMisileTexture);
-    if (SUCCEEDED(hr))
-    {
-        Textures["BeeMisile"] = BeeMisileTexture;
-    }
-    hr = CreateTextureFromFile(Device, L"BeeMisileProjectile.png", &BeeMisileProjectileTexture);
-    if (SUCCEEDED(hr))
-    {
-        Textures["BeeMisileProjectile"] = BeeMisileProjectileTexture;
-    }
-
-    hr = CreateTextureFromFile(Device, L"BabyBug.png", &BabyBugTexture);
-    if (SUCCEEDED(hr))
-    {
-        Textures["BabyBug"] = BabyBugTexture;
-    }
-    hr = CreateTextureFromFile(Device, L"BabyBugProjectile.png", &BabyBugProjectileTexture);
-    if (SUCCEEDED(hr))
-    {
-        Textures["BabyBugProjectile"] = BabyBugProjectileTexture;
-    }
-
-    hr = CreateTextureFromFile(Device, L"BeanBug.png", &BeanBugTexture);
-    if (SUCCEEDED(hr))
-    {
-        Textures["BeanBug"] = BeanBugTexture;
-    }
-    hr = CreateTextureFromFile(Device, L"BeanBugProjectile.png", &BeanBugProjectileTexture);
-    if (SUCCEEDED(hr))
-    {
-        Textures["BeanBugProjectile"] = BeanBugProjectileTexture;
-    }
-}
-HRESULT URenderer::CreateTextureFromFile(ID3D11Device* device, const std::wstring& filePath, ID3D11ShaderResourceView** ppSRV)
-{
-    DirectX::TexMetadata md;
-    DirectX::ScratchImage img;
-
-    HRESULT hr = DirectX::LoadFromWICFile(filePath.c_str(), DirectX::WIC_FLAGS_NONE, &md, img);
-    if (FAILED(hr))
-    {
-        return hr;
-    }
-    hr = DirectX::CreateShaderResourceView(device, img.GetImages(), img.GetImageCount(), md, ppSRV);
-
-    return hr;
-}
-void URenderer::ReleaseTextures()
-{
-    for (auto texture : Textures)
-    {
-        if(texture.second)
-        {
-            texture.second->Release();
-        }
-    }
-
-    Textures.clear();
-}
-
 void URenderer::UpdateTexture(ID3D11ShaderResourceView* Texture)
 {
     if (Texture)
     {
         DeviceContext->PSSetShaderResources(0, 1, &Texture);
-    }
-    else
-    {
-        DeviceContext->PSSetShaderResources(0, 1, &Textures["Player"]);
     }
 }
 
@@ -430,11 +262,4 @@ void URenderer::UpdateShader(UShader* shader)
     DeviceContext->IASetInputLayout(shader->GetInputLayout());
     DeviceContext->VSSetShader(shader->GetVertexShader(), nullptr, 0);
     DeviceContext->PSSetShader(shader->GetPixelShader(), nullptr, 0);
-}
-
-void URenderer::UpdateShader()
-{
-    DeviceContext->VSSetShader(SimpleVertexShader, nullptr, 0);
-    DeviceContext->PSSetShader(SimplePixelShader, nullptr, 0);
-    DeviceContext->IASetInputLayout(SimpleInputLayout);
 }

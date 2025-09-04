@@ -15,6 +15,7 @@ public:
     ID3D11VertexShader* GetVertexShader() { return VertexShader; }
     ID3D11PixelShader* GetPixelShader() { return PixelShader; }
     ID3D11InputLayout* GetInputLayout() { return InputLayout; }
+    unsigned int GetStride() { return Stride; }
 private:
     ID3D11Device* Device;
 

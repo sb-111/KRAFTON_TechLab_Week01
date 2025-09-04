@@ -18,14 +18,7 @@ public:
     FLOAT ClearColor[4] = { 0.025f, 0.025f, 0.025f, 1.0f }; // 화면을 초기화(clear)할 때 사용할 색상 (RGBA)
     D3D11_VIEWPORT ViewportInfo; // 렌더링 영역을 정의하는 뷰포트 정보
 
-    ID3D11VertexShader* SimpleVertexShader;
-    ID3D11PixelShader* SimplePixelShader;
-    ID3D11InputLayout* SimpleInputLayout;
-    unsigned int Stride;
-
     ID3D11BlendState* BlendState = nullptr;
-
-    ID3D11ShaderResourceView* TestTextureView;
     ID3D11SamplerState* SamplerState = nullptr;
 
     struct FConstants
@@ -41,7 +34,6 @@ public:
         float padding[3];              // 12바이트 패딩 (합쳐서 16바이트)
     };
 
-    std::map<std::string, ID3D11ShaderResourceView*> Textures;
 public:
     // 렌더러 초기화 함수
     void Create(HWND hWindow);
@@ -70,15 +62,11 @@ public:
     // 스왑 체인의 백 버퍼와 프론트 버퍼를 교체하여 화면에 출력
     void SwapBuffer();
 
-    void CreateShader();
-
-    void ReleaseShader();
-
     void Prepare();
 
     void PrepareRender();
 
-    void RenderPrimitive(ID3D11Buffer* pBuffer, UINT numVertices);
+    void RenderPrimitive(ID3D11Buffer* pBuffer, UINT numVertices, UINT Stride);
 
     void CreateConstantBuffer();
 
@@ -88,15 +76,7 @@ public:
 
     void UpdateConstant(DirectX::XMMATRIX WorldMatrix, float UVOffset = 0.f);
 
-    void CreateDefaultTextrues();
-
-    HRESULT CreateTextureFromFile(ID3D11Device* device, const std::wstring& filePath, ID3D11ShaderResourceView** ppSRV);
-
-    void ReleaseTextures();
-
     void UpdateTexture(ID3D11ShaderResourceView* Texture);
 
     void UpdateShader(class UShader* shader);
-
-    void UpdateShader();
 };

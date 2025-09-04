@@ -1,6 +1,7 @@
 #include "UBackGround.h"
 #include "UResourceManager.h"
 #include "UMesh.h"
+#include "UShader.h"
 
 void UBackGround::BeginPlay()
 {
@@ -23,5 +24,5 @@ void UBackGround::Render(URenderer* renderer, ID3D11Buffer* vertexBuffer, UINT n
     renderer->UpdateTexture(Texture);
     if (!Mesh)
         return;
-    renderer->RenderPrimitive(Mesh->GetBuffer(), Mesh->GetNumVertices());
+    renderer->RenderPrimitive(Mesh->GetBuffer(), Mesh->GetNumVertices(), Shader->GetStride());
 }

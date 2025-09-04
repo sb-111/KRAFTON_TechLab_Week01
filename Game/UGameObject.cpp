@@ -1,5 +1,6 @@
 #include "UGameObject.h"
 #include "UMesh.h"
+#include "UShader.h"
 
 // sphere °¡Á¤
 bool UGameObject::CheckCollision(UGameObject* other)
@@ -25,7 +26,7 @@ void UGameObject::Render(URenderer* renderer, ID3D11Buffer* vertexBuffer, UINT n
     renderer->UpdateTexture(Texture);
     if (!Mesh)
         return;
-    renderer->RenderPrimitive(Mesh->GetBuffer(), Mesh->GetNumVertices());
+    renderer->RenderPrimitive(Mesh->GetBuffer(), Mesh->GetNumVertices(), Shader->GetStride());
 }
 
 void UGameObject::CalculateWorldMatrix()
