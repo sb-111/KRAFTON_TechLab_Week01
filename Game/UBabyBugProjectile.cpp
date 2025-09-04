@@ -1,6 +1,7 @@
 #include "UBabyBugProjectile.h"
 #include "UTimeManager.h"
 #include "UResourceManager.h"
+#include "USoundManager.h"
 #include "UEnemy.h"
 
 void UBabyBugProjectile::BeginPlay()
@@ -19,6 +20,7 @@ void UBabyBugProjectile::Update(float deltaTime)
 
 	if (!bIsFirstTime)
 	{
+		USoundManager::Instance().PlaySfx("babybug_projectile");
 		this->Location.x = this->owner->Location.x;
 		this->Location.y = this->owner->Location.y;
 		bIsFirstTime = true;
