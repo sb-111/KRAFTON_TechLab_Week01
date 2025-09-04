@@ -150,6 +150,8 @@
     <ClCompile Include="UObjectManager.cpp" />
     <ClCompile Include="UPlayer.cpp" />
     <ClCompile Include="URenderer.cpp" />
+    <ClCompile Include="USoundManager.cpp" />
+    <ClCompile Include="USoundManager.h" />
     <ClCompile Include="UTimeManager.cpp" />
     <ClCompile Include="UProjectile.cpp" />
   </ItemGroup>

@@ -2,6 +2,7 @@
 #include "UInputManager.h"
 #include "UTimeManager.h"
 #include "UObjectManager.h"
+#include "USoundManager.h"
 #include "URenderer.h"
 #include "UGameObject.h"
 #include "UPlayer.h"
@@ -69,11 +70,15 @@ void UGameManager::StartGame()
     EnemySpeedMultiplier = 1.0f;
 
     CurrentState = EGameState::PLAYING;
+
+    // 배경음 재생
+    USoundManager::Instance().PlayBgm("bgm_main");
 }
 
 void UGameManager::GameOver()
 {
     CurrentState = EGameState::GAME_OVER;
+    USoundManager::Instance().StopBgm();
 }
 
 void UGameManager::Update()
@@ -288,9 +293,11 @@ void UGameManager::SpawnProjectile(EItemType type, UGameObject* owner)
     {
     case EItemType::FlowerShield:
         projectileType = EProjectileType::FlowerShieldProjectile;
+        USoundManager::Instance().PlaySfx("FlowerShield_projectile");
         break;
     case EItemType::BeeMisile:
         projectileType = EProjectileType::BeeMisileProjectile;
+        USoundManager::Instance().PlaySfx("beemissile_projectile");
         break;
     case EItemType::BeanBug:
         projectileType = EProjectileType::BeanBugProjectile;
@@ -359,6 +366,7 @@ void UGameManager::HandleProjectileEnemyCollision(UProjectile* projectile, UEnem
     AddScore(10 * Level);
     projectile->OnCollision(enemy);
     enemy->OnCollision(projectile);
+    USoundManager::Instance().PlaySfx("enemy_dead");
 }
 
 void UGameManager::HandlePlayerEnemyCollision(UPlayer* player, UEnemy* enemy)
