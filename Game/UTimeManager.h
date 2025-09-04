@@ -4,7 +4,8 @@
 class UTimeManager
 {
 public:
-    static UTimeManager& Instance() {
+    static UTimeManager& Instance() 
+    {
         static UTimeManager inst;
         return inst;
     }
@@ -15,9 +16,6 @@ public:
 
     double GetDeltaTime() const { return DeltaTime; }       // 스케일 적용된 델타(초)
     double GetTotalTime() const { return TotalTime; }       // 스케일 적용 누적(초)
-
-    //void Pause(bool p);
-    //bool IsPaused() const { return bPaused; }
 
 private:
     UTimeManager() = default;

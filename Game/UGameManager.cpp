@@ -1,9 +1,9 @@
-#include "GameManager.h"
-#include "InputManager.h"
-#include "TimeManager.h"
+#include "UGameManager.h"
+#include "UInputManager.h"
+#include "UTimeManager.h"
 #include "UObjectManager.h"
-#include "Renderer.h"
-#include "GameObject.h"
+#include "URenderer.h"
+#include "UGameObject.h"
 #include "UPlayer.h"
 #include "UEnemy.h"
 #include "UProjectile.h"
@@ -11,10 +11,10 @@
 #include "UBeeMisileProjectile.h"
 #include "UBabyBugProjectile.h"
 #include "UBeanBugProjectile.h"
-#include "BackGround.h"
+#include "UBackGround.h"
 #include <ctime>
 #include <cmath>
-#include "ResourceManager.h"
+#include "UResourceManager.h"
 
 UGameManager::UGameManager()
     : CurrentState(EGameState::MAIN)

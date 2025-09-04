@@ -1,6 +1,6 @@
 #include "UBabyBugProjectile.h"
-#include "TimeManager.h"
-#include "ResourceManager.h"
+#include "UTimeManager.h"
+#include "UResourceManager.h"
 #include "UEnemy.h"
 
 void UBabyBugProjectile::BeginPlay()

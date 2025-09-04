@@ -1,5 +1,5 @@
-#include "GameObject.h"
-#include "Mesh.h"
+#include "UGameObject.h"
+#include "UMesh.h"
 
 // sphere °¡Á¤
 bool UGameObject::CheckCollision(UGameObject* other)

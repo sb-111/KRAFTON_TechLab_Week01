@@ -1,6 +1,6 @@
 #include "UBeeMisileProjectile.h"
 #include "UEnemy.h"
-#include "ResourceManager.h"
+#include "UResourceManager.h"
 
 void UBeeMisileProjectile::BeginPlay()
 {

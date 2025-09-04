@@ -1,13 +1,12 @@
 #include "pch.h"
-#include "GameManager.h"
-#include "TimeManager.h"
-#include "InputManager.h"
+#include "UGameManager.h"
+#include "UTimeManager.h"
+#include "UInputManager.h"
 #include "UObjectManager.h"
-#include "Renderer.h"
+#include "URenderer.h"
 #include "Sphere.h"
-#include "Primitive.h"
 #include "UPlayer.h"
-#include "ResourceManager.h"
+#include "UResourceManager.h"
 
 extern LRESULT ImGui_ImplWin32_WndProcHandler(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam);
 

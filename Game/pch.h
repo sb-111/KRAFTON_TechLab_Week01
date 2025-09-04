@@ -64,12 +64,6 @@ struct FVector
     }
 };
 
-// 화면 경계
-const float LEFT_BORDER = -1.0f;
-const float RIGHT_BORDER = 1.0f;
-const float TOP_BORDER = 1.0f;
-const float BOTTOM_BORDER = -1.0f;
-
 // 정적 헬퍼 함수
 static inline FVector NormalizeSafe(const FVector& v, float eps = 1e-6f)
 {

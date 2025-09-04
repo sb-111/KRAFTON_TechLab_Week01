@@ -1,7 +1,7 @@
 #include "UBeanBugProjectile.h"
 #include "UEnemy.h"
-#include "TimeManager.h"
-#include "ResourceManager.h"
+#include "UTimeManager.h"
+#include "UResourceManager.h"
 
 void UBeanBugProjectile::BeginPlay()
 {

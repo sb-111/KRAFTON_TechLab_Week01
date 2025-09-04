@@ -78,16 +78,7 @@ public:
     int GetLevel() const { return Level; }
 
 
-    // 적 패턴 생성
-    void CreateEnemyWave(int waveType);
-    void SpawnEnemyFormation(int formationType);
-
     int SelectItemType();
-
-    // 디버그 정보
-    int GetTotalObjectCount() const;
-    void GetObjectCounts(int& enemies, int& items, int& projectiles, int& effects) const;
-
 	std::string ItemTypeToString(EItemType itemType) const;
     std::string ProjectileTypeToString(EProjectileType type) const;
 

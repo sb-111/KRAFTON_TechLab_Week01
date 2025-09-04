@@ -1,7 +1,7 @@
 #include "UItem.h"
-#include "GameManager.h"
+#include "UGameManager.h"
 #include "UPlayer.h"
-#include "ResourceManager.h"
+#include "UResourceManager.h"
 
 void UItem::BeginPlay()
 {
